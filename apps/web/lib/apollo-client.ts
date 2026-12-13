@@ -6,7 +6,7 @@
    - Server-side (SSR/RSC): a fresh client per request (no singleton)
    - Client-side:           reuse the singleton so the cache persists
    ───────────────────────────────────────────────────────────────────── */
-import { ApolloClient, InMemoryCache, HttpLink } from '@apollo/client';
+import { ApolloClient, InMemoryCache, HttpLink } from "@apollo/client";
 
 /**
  * Resolve the GraphQL endpoint.
@@ -22,17 +22,13 @@ import { ApolloClient, InMemoryCache, HttpLink } from '@apollo/client';
 function getApiUri(): string {
   // On the browser, always use the relative proxy route.
   // We do NOT use NEXT_PUBLIC_API_URL here to prevent 405 routing errors.
-  if (typeof window !== 'undefined') {
-    // TEMPORARY DEBUG
-    console.log("[Apollo] CLIENT URI: /api/graphql");
-    return '/api/graphql';
+  if (typeof window !== "undefined") {
+    return "/api/graphql";
   }
 
   // On the server (SSR), we need an absolute URL to the backend.
   // Use the server-only API_URL.
-  const ssrUri = process.env.API_URL || 'http://localhost:4000/graphql';
-  // TEMPORARY DEBUG
-  console.log("[Apollo] SERVER URI:", ssrUri);
+  const ssrUri = process.env.API_URL || "http://localhost:4000/graphql";
   return ssrUri;
 }
 
@@ -43,7 +39,7 @@ function makeClient() {
     // Suppress noisy "you are importing from @apollo/client on the server"
     // warning — we handle SSR intentionally.
     defaultOptions: {
-      watchQuery: { fetchPolicy: 'cache-and-network' },
+      watchQuery: { fetchPolicy: "cache-and-network" },
     },
   });
 }
@@ -52,15 +48,14 @@ function makeClient() {
 let browserClient: ApolloClient<unknown> | null = null;
 
 export function getApolloClient() {
-  if (typeof window === 'undefined') {
+  if (typeof window === "undefined") {
     // Always a fresh client on the server (avoid cache leaking between requests)
     return makeClient();
   }
   // Reuse singleton in the browser
   if (!browserClient) {
     browserClient = makeClient();
-    if (process.env.NODE_ENV === 'development') {
-      console.log('[Apollo] Browser client created → URI:', getApiUri());
+    if (process.env.NODE_ENV === "development") {
     }
   }
   return browserClient;

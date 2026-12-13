@@ -34,3 +34,6 @@ UI feedback 120–220ms; transitions 250–450ms; special reveals 600–1200ms, 
 
 ## Visual acceptance
 At 1440, 768, 390 and 320px: no clipping or horizontal scroll, clear hierarchy, usable forms, legible text. Capture before/after screenshots and inspect them (not simply assert screenshot exists). One coherent visual language, distinct chapter designs, real demo interaction, no placeholder art in shipped primary flows. Approval required on home/studio and one recipient scene before full visual implementation.
+
+## Rendered direction
+Bodoni Moda and DM Sans variable fonts via Fontsource (OFL). Original envelope and gift artwork generated for StoryShare, compressed to local WebP. Custom star-envelope SVG. CSS tokens in globals.css use warmer champagne #e5c394 for text. The angled frame competed with the seal and overlapped controls on narrow screens. The split composition won. See docs/evidence/spike. Keep photography still and animate chapter transitions around it.

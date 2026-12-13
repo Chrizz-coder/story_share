@@ -27,3 +27,9 @@ Status: planning. Evidence: user's Codex onboarding screenshot reports pnpm 10.3
 - Replaced insecure checkout and public draft access for v2. See apps/api/src, apps/web/lib/auth.ts, proxy, tests/local.sh and ARCHITECTURE. Sharp validates and re-encodes bounded photos. Added font packages for M2.
 - Both pnpm type-check commands passed. pnpm --filter api test passed 4/4 including HMAC, captured amount, substitution, retry, legacy paid/unpaid, isolation and view checks. No screenshots at the API layer. Browser integration follows in M2–M6. Old UI cannot publish against the new contract during this transition.
 - Next build the visual system, including accessible answer and audio controls. Live services and legacy ownership remain outside this checkpoint.
+
+## M2 · Visual foundation after ae1a930
+Global styles, Frame, Hero, icon, art, registry and first Player and studio compositions. Compared two hero compositions in Playwright at 1440 and 390. See docs/evidence/spike and DESIGN. Temporary preview had excessive height and inactive controls by design at this stage. Next integrate routes, playable demos and shorten the embedded preview.
+
+## M3 · Discovery after M2
+Replaced marketing sections and claims with the landing page, Collection, gallery, shared Player, generated local two-voice-choice soundtrack controls and demo routes. Hero arrows change the active preview. Web type-check passed. Captured and inspected discovery and home desktop/mobile in docs/evidence/spike. Refined art margins. Next connect a single studio, then verify interaction paths at M7.
