@@ -22,3 +22,8 @@ Status: planning. Evidence: user's Codex onboarding screenshot reports pnpm 10.3
 - Added Playwright config, tests/fixture.cjs, smoke check, CI build steps and before images in docs/evidence/before. CHROMIUM_PATH=/usr/bin/chromium pnpm exec playwright test passed 1/1. Used a synthetic birthday in local storyshare_v2_dev and removed just that inserted record. Captures include entrance transitions. No provider credentials used.
 - Inspected birthday WebP, GIF and sampled MP4. Reviewed returned HTML headings of all six reference sites for product hierarchy, invitation discovery and titles. No third-party designs or media incorporated.
 - Next implement M1 owner authentication and atomic publication. Legacy owner recovery and live provider checks require separate review.
+
+## M1 · API checkpoint after bb1cbaf
+- Replaced insecure checkout and public draft access for v2. See apps/api/src, apps/web/lib/auth.ts, proxy, tests/local.sh and ARCHITECTURE. Sharp validates and re-encodes bounded photos. Added font packages for M2.
+- Both pnpm type-check commands passed. pnpm --filter api test passed 4/4 including HMAC, captured amount, substitution, retry, legacy paid/unpaid, isolation and view checks. No screenshots at the API layer. Browser integration follows in M2–M6. Old UI cannot publish against the new contract during this transition.
+- Next build the visual system, including accessible answer and audio controls. Live services and legacy ownership remain outside this checkpoint.

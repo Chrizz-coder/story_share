@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "test": "tsx --test test/*.ts",
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
@@ -15,11 +16,13 @@
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
+    "express-rate-limit": "^8.7.6",
     "graphql": "^16.8.1",
     "graphql-tag": "^2.12.6",
     "mongoose": "^8.3.1",
     "nodemailer": "^6.9.13",
     "razorpay": "^2.9.2",
+    "sharp": "0.34.5",
     "zod": "^3.23.8"
   },
   "devDependencies": {

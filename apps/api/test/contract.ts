@@ -1,0 +1,144 @@
+import assert from "node:assert/strict";
+import { test, before, after } from "node:test";
+import { randomUUID, createHmac } from "node:crypto";
+import mongoose from "mongoose";
+import { graphql } from "graphql";
+import Proposal from "../src/models/Proposal";
+import schema from "../src/schema";
+import { checkCapture, checkSignature } from "../src/schema/resolvers/payment";
+import { createContext } from "../src/context";
+import { validateStory } from "../src/schema/validators";
+
+const fixture = require("../../../tests/fixture.cjs");
+const { shareUnlocked, ...fields } = fixture;
+const input = { ...fields, photos: [] };
+before(async () => {
+  process.env.NODE_ENV = "development";
+  process.env.MONGO_URI = "mongodb://127.0.0.1:27017/storyshare_v2_test";
+  process.env.STORY_SANDBOX = "1";
+  await mongoose.connect(process.env.MONGO_URI, {
+    dbName: "storyshare_test_" + randomUUID(),
+  });
+  await Proposal.init();
+});
+after(async () => {
+  if (mongoose.connection.name?.startsWith("storyshare_test_"))
+    await mongoose.connection.dropDatabase();
+  await mongoose.disconnect();
+});
+async function query(
+  source: string,
+  variableValues = {},
+  owner = "alice",
+  reject = false,
+) {
+  const result = await graphql({
+    source,
+    schema,
+    variableValues,
+    contextValue: { owner },
+  });
+  if (reject) assert.ok(result.errors?.length, source);
+  else assert.ifError(result.errors?.[0]);
+  return result.data as any;
+}
+const create =
+  "mutation($input:ProposalInput!){saveStory(input:$input){id publicId}}";
+test("legacy links, age, nickname and acceptance survive", async () => {
+  for (const shareUnlocked of [false, true]) {
+    const legacy = await Proposal.create({
+      ...fixture,
+      shareUnlocked,
+      accepted: true,
+    });
+    const { story, getProposal } = await query(
+      `{story(id:"${legacy.id}"){nickname age} getProposal(id:"${legacy.id}"){accepted shareUnlocked}}`,
+      {},
+      "",
+    );
+    assert.equal(story.nickname, "Moon");
+    assert.equal(story.age, 25);
+    assert.equal(getProposal.accepted, true);
+    assert.equal(getProposal.shareUnlocked, shareUnlocked);
+  }
+});
+test("owner, public and payment boundaries", async () => {
+  await query(create, { input }, "", true);
+  const {
+    saveStory: { id, publicId },
+  } = await query(create, { input });
+  assert.equal(publicId, null);
+  const other = (await query(create, { input })).saveStory.id;
+  const secret = (await Proposal.findById(id)).publicId;
+  for (const field of ["story", "getProposal", "myStory"])
+    await query(`{${field}(id:"${id}"){template}}`, {}, "bob", true);
+  await query(`{story(id:"${secret}"){template}}`, {}, "", true);
+  await query(`mutation{deleteDraft(id:"${id}")}`, {}, "bob", true);
+  const start = `mutation{createOrder(id:"${id}"){orderId amount}}`;
+  await query(start, {}, "bob", true);
+  await query(start.replace("id:", "amount:1,id:"), {}, "alice", true);
+  const {
+    createOrder: { orderId, amount },
+  } = await query(start);
+  assert.equal(amount, 2900);
+  assert.equal((await query(start)).createOrder.orderId, orderId);
+  await query(`mutation{deleteDraft(id:"${id}")}`, {}, "alice", true);
+  const pay = `mutation{verifyPayment(id:"${id}",orderId:"${orderId}",paymentId:"pay_${orderId}",signature:"simulate"){publicId}}`;
+  await query(pay, {}, "bob", true);
+  await query(pay.replace(id, other), {}, "alice", true);
+  await query(pay.replace("simulate", "wrong"), {}, "alice", true);
+  assert.equal((await Proposal.findById(id)).shareUnlocked, false);
+  for (let n = 0; n < 2; n++)
+    assert.equal((await query(pay)).verifyPayment.publicId, secret);
+  await query(`{story(id:"${secret}"){age nickname}}`, {}, "");
+  await query(`{story(id:"${secret}"){response}}`, {}, "", true);
+  const view = `mutation{recordView(id:"${secret}",visit:"${randomUUID()}")}`;
+  await Promise.all([query(view), query(view)]);
+  assert.equal((await Proposal.findById(id)).viewCount, 1);
+  await query(`mutation{respond(id:"${secret}",yes:true)}`, {}, "", true);
+});
+test("rejects unsigned identity, invalid uploads and fields", async () => {
+  process.env.STORY_PROXY_SECRET = randomUUID();
+  assert.deepEqual(
+    await createContext({ req: { get: () => "alice" } as any }),
+    {},
+  );
+  for (const item of [
+    { template: "fake" },
+    { age: 0 },
+    { photos: [{ src: "data:image/jpeg;base64,AAAA", caption: "" }] },
+  ])
+    await assert.rejects(validateStory({ ...input, ...item }));
+});
+test("provider capture and HMAC checks", () => {
+  const pay = {
+    id: "pay",
+    order_id: "order",
+    amount: 2900,
+    currency: "INR",
+    captured: true,
+    status: "captured",
+  };
+  checkCapture(pay, "order", "pay");
+  for (const change of [
+    { amount: 1 },
+    { status: "authorized" },
+    { captured: false },
+    { currency: "USD" },
+    { amount_refunded: 1 },
+    { order_id: "other" },
+    { id: "wrong" },
+  ])
+    assert.throws(() => checkCapture({ ...pay, ...change }, "order", "pay"));
+  const secret = randomUUID();
+  const signed = {
+    id: "1",
+    orderId: "order",
+    paymentId: "pay",
+    signature: createHmac("sha256", secret).update("order|pay").digest("hex"),
+  };
+  checkSignature(signed, secret);
+  assert.throws(() =>
+    checkSignature({ ...signed, paymentId: "other" }, secret),
+  );
+});
