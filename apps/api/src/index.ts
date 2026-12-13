@@ -6,11 +6,11 @@ import { createServer } from "http";
 import express from "express";
 import cors from "cors";
 import { ApolloServer } from "@apollo/server";
-import { expressMiddleware } from "@apollo/server/express4";
+import { expressMiddleware } from "@as-integrations/express4";
 import { ApolloServerPluginDrainHttpServer } from "@apollo/server/plugin/drainHttpServer";
-import { connectDB } from "./db";
-import { schema } from "./schema";
-import { createContext } from "./context";
+import { connectDB } from "./db.js";
+import { schema } from "./schema/index.js";
+import { createContext } from "./context.js";
 
 const isDev = process.env.NODE_ENV !== "production";
 
@@ -90,7 +90,7 @@ async function main() {
   // ── 6. Shared HTTP server ──────────────────────────────────────────────────
   const httpServer = createServer(app);
 
-  // ── 7. Apollo Server 4 ────────────────────────────────────────────────────
+  // ── 7. Apollo Server ────────────────────────────────────────────────────
   const server = new ApolloServer({
     schema,
     plugins: [ApolloServerPluginDrainHttpServer({ httpServer })],

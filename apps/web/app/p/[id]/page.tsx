@@ -5,11 +5,8 @@ import { fields, request } from "@/lib/request";
 import { kinds, Story } from "@/lib/stories";
 import Player from "@/components/Player";
 
-export default function Recipient({
-  params: { id },
-}: {
-  params: { id: string };
-}) {
+import {useParams} from "next/navigation";
+export default function Recipient(){ const {id}=useParams<{id:string}>();
   const [story, set] = useState<Story>();
   const [error, fail] = useState(false);
   const [attempt, retry] = useState(0);

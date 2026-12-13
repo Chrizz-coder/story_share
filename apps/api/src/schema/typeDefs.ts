@@ -1,4 +1,3 @@
-import { gql } from "graphql-tag";
 
 const common = `
  recipientName: String!
@@ -11,7 +10,7 @@ const common = `
  nickname: String
  question: String
 `;
-export const typeDefs = gql`
+export const typeDefs = `
  scalar Date
  type User {id: ID! email: String! username: String! displayName: String!}
  type Photo {src:String! caption:String!}

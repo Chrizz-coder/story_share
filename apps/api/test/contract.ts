@@ -3,13 +3,13 @@ import { test, before, after } from "node:test";
 import { randomUUID, createHmac } from "node:crypto";
 import mongoose from "mongoose";
 import { graphql } from "graphql";
-import Proposal from "../src/models/Proposal";
-import schema from "../src/schema";
-import { checkCapture, checkSignature } from "../src/schema/resolvers/payment";
-import { createContext } from "../src/context";
-import { validateStory } from "../src/schema/validators";
+import Proposal from "../src/models/Proposal.js";
+import schema from "../src/schema/index.js";
+import { checkCapture, checkSignature } from "../src/schema/resolvers/payment.js";
+import { createContext } from "../src/context.js";
+import { validateStory } from "../src/schema/validators.js";
 
-const fixture = require("../../../tests/fixture.cjs");
+import fixture from "../../../tests/fixture.cjs";
 const { shareUnlocked, ...fields } = fixture;
 const input = { ...fields, photos: [] };
 before(async () => {

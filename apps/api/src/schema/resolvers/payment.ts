@@ -1,9 +1,9 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
 import Razorpay from "razorpay";
-import { Context } from "../../context";
-import Proposal from "../../models/Proposal";
-import { invalid } from "../validators";
-import { mine, privateView, unavailable } from "./proposal";
+import { Context } from "../../context.js";
+import Proposal from "../../models/Proposal.js";
+import { invalid } from "../validators.js";
+import { mine, privateView, unavailable } from "./proposal.js";
 
 const price = { amount: 2900, currency: "INR" };
 type Payment = {
@@ -84,7 +84,7 @@ async function publish(
         $or: [{ shareUnlocked: false }, { "checkout.paymentId": paymentId }],
       },
       { $set: { shareUnlocked: true, "checkout.paymentId": paymentId } },
-      { new: true },
+      { returnDocument: "after" },
     ),
   );
 }

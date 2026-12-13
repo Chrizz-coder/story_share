@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
-import Proposal from "../../models/Proposal";
-import { owner, Context } from "../../context";
-import { invalid, validateStory } from "../validators";
+import Proposal from "../../models/Proposal.js";
+import { owner, Context } from "../../context.js";
+import { invalid, validateStory } from "../validators.js";
 
 type ID = { id: string };
 export const unavailable = () => invalid("Story unavailable.");
@@ -87,7 +87,7 @@ export const ProposalMutations = {
         await Proposal.findOneAndUpdate(
           { ...mine(id, ctx), ...editable },
           { $set: fields },
-          { new: true },
+          { returnDocument: "after" },
         ),
       );
     return privateView(
@@ -144,7 +144,7 @@ export const ProposalMutations = {
       await Proposal.findOneAndUpdate(
         { ...legacy(id), response: { $ne: "declined" } },
         { accepted: true, response: "accepted" },
-        { new: true },
+        { returnDocument: "after" },
       ),
     );
   },
@@ -153,7 +153,7 @@ export const ProposalMutations = {
       await Proposal.findOneAndUpdate(
         legacy(id),
         { $inc: { viewCount: 1 } },
-        { new: true },
+        { returnDocument: "after" },
       ),
     );
   },

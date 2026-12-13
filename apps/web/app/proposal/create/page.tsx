@@ -1,12 +1,12 @@
 import Studio from "./Studio";
 import { Header } from "@/components/Frame";
 import { Kind, kinds } from "@/lib/stories";
-export default function Page({
+export default async function Page({
   searchParams,
 }: {
-  searchParams: { type?: Kind; draft?: string };
+  searchParams: Promise<{ type?: Kind; draft?: string }>;
 }) {
-  const { type, draft } = searchParams;
+  const { type, draft } = await searchParams;
   return (
     <>
       <Header />
