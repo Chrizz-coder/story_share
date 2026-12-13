@@ -20,3 +20,11 @@ jobs:
       - run: pnpm --filter api type-check && pnpm --filter web type-check
       - run: pnpm --filter api build && pnpm --filter web build
       - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm --filter api test
+      - name: Run browser tests with simulated checkout
+        run: |
+          bash tests/local.sh > "$RUNNER_TEMP/storyshare.log" 2>&1 &
+          trap 'kill $!' EXIT
+          curl --retry 40 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:4000/health
+          curl --retry 40 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:3000/ -o /dev/null
+          pnpm exec playwright test

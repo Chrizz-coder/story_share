@@ -55,8 +55,6 @@ export function getApolloClient() {
   // Reuse singleton in the browser
   if (!browserClient) {
     browserClient = makeClient();
-    if (process.env.NODE_ENV === "development") {
-    }
   }
   return browserClient;
 }

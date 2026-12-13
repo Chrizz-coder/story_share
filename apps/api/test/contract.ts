@@ -187,3 +187,75 @@ test("event requires a real wall time and appreciation never requests an answer"
     null,
   );
 });
+
+test("checkout races, one response per link, no editing after checkout", async () => {
+  const storyInput = {
+    ...input,
+    template: "romantic",
+    question: "Would you like to join me?",
+  };
+  const {
+    saveStory: { id },
+  } = await query(create, { input: storyInput });
+  const start = 'mutation{createOrder(id:"' + id + '"){orderId}}';
+  const result = await Promise.all([query(start), query(start)]);
+  const orderId = result[0].createOrder.orderId;
+  assert.equal(result[1].createOrder.orderId, orderId);
+  await query(
+    'mutation($input:ProposalInput!){saveStory(id:"' +
+      id +
+      '",input:$input){id}}',
+    { input: storyInput },
+    "alice",
+    true,
+  );
+  const proof =
+    'mutation{verifyPayment(id:"' +
+    id +
+    '",orderId:"' +
+    orderId +
+    '",paymentId:"pay_' +
+    orderId +
+    '",signature:"simulate"){publicId}}';
+  const published = await Promise.all([query(proof), query(proof)]);
+  const token = published[0].verifyPayment.publicId;
+  assert.equal(published[1].verifyPayment.publicId, token);
+  const no = 'mutation{respond(id:"' + token + '",yes:false)}';
+  await query(no, {}, "");
+  await query(no, {}, "");
+  await query(no.replace("false", "true"), {}, "", true);
+  assert.equal((await Proposal.findById(id)).response, "declined");
+});
+test("proxy proof is tied to the body and expires", async () => {
+  const owner = "test-creator";
+  const secret = (process.env.STORY_PROXY_SECRET = randomUUID());
+  const body = { query: "{hello}" };
+  function makeRequest(time: string) {
+    const headers = {
+      "x-story-user": owner,
+      "x-story-time": time,
+      "x-story-proof": createHmac("sha256", secret)
+        .update([owner, time, JSON.stringify(body)].join("\n"))
+        .digest("hex"),
+    };
+    return { body, get: (key: keyof typeof headers) => headers[key] };
+  }
+  const req = makeRequest(String(Date.now()));
+  assert.equal((await createContext({ req: req as any })).owner, owner);
+  assert.equal(
+    (
+      await createContext({
+        req: { ...req, body: { query: "{me{id}}" } } as any,
+      })
+    ).owner,
+    undefined,
+  );
+  assert.equal(
+    (
+      await createContext({
+        req: makeRequest(String(Date.now() - 60000)) as any,
+      })
+    ).owner,
+    undefined,
+  );
+});

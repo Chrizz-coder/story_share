@@ -302,3 +302,13 @@
 .ticket p {
   margin: 4px;
 }
+@container (max-width:360px) {
+  .controls {
+    font-size: 11px;
+    gap: 5px;
+    padding: 12px;
+  }
+  .scene :global(.label) {
+    letter-spacing: 0.12em;
+  }
+}

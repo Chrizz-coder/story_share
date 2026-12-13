@@ -24,7 +24,7 @@ for (const kind of kinds) {
       button(p, name).click({ timeout: 15000 });
     await p.goto("/proposal/create?type=" + kind);
     await expect(button(p, "Continue")).toBeVisible();
-    await snap(p, "studio");
+    if (kind === "romantic" || birthday) await snap(p, "studio");
     await press("Continue");
     await press("Continue");
     await expect(p.locator("main").getByRole("alert")).toContainText(
@@ -58,7 +58,7 @@ for (const kind of kinds) {
         .setInputFiles("apps/web/public/art/memory.webp");
       await p.getByLabel("Caption 2").fill("Evening light");
     }
-    await snap(p, "personalize");
+    if (kind === "romantic" || birthday) await snap(p, "personalize");
     await press("Continue");
     await press("Preview");
     const d = p.getByRole("dialog");
@@ -112,6 +112,7 @@ for (const kind of kinds) {
     await button(recipient, "Read the note").click();
     if (birthday)
       await expect(recipient.getByRole("article")).toContainText("25 years");
+    await snap(recipient, kind + "-letter");
     await button(recipient, "Continue").click();
     if (kind === "invitation") await button(recipient, "Yes").click();
     if (kind === "romantic") await button(recipient, "No").click();
@@ -197,3 +198,24 @@ test("connection failure and retry", async ({ page: p }) => {
   await button(p, "Try again").click();
   await expect(button(p, "Unwrap the gift")).toBeVisible();
 });
+for (const kind of kinds) {
+  test("interactive demo without writes " + kind, async ({ page }) => {
+    const requests: string[] = [];
+    page.on("request", (req) => {
+      if (req.url().endsWith("/api/graphql")) requests.push(req.method());
+    });
+    await page.goto("/demo/" + kind);
+    await button(page, collection[kind].action).click();
+    if (kind === "birthday") await button(page, "Blow out the candle").click();
+    if (kind === "invitation") await button(page, "Open message").click();
+    if (kind === "memory") {
+      await button(page, "Next photo").click();
+      await button(page, "Read the note").click();
+    }
+    await button(page, "Continue").click();
+    if (kind === "romantic" || kind === "invitation")
+      await button(page, "No").click();
+    await button(page, "Replay").click();
+    expect(requests).toEqual([]);
+  });
+}

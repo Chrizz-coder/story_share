@@ -7,7 +7,7 @@ const routes = {
   gallery: "/experiences",
   signin: "/stories",
   contact: "/contact",
-  thanks: "/thank-you",
+  thankyou: "/thank-you",
   terms: "/terms",
   privacy: "/privacy",
   refund: "/refund-policy",
@@ -25,21 +25,36 @@ for (const width of [1440, 390, 768, 320]) {
         width === 1440 ? 900 : width === 768 ? 1024 : width === 390 ? 844 : 700,
     });
     const errors: string[] = [];
+    page.on("console", (message) => {
+      if (
+        message.type() === "error" &&
+        !message.text().includes("404 (Not Found)")
+      )
+        errors.push(message.text().slice(0, 160));
+    });
     page.on("pageerror", (e) => errors.push(e.message));
     for (const [name, url] of Object.entries(routes)) {
+      const ready = page.waitForResponse(
+        (res) =>
+          res.url().endsWith("/api/auth/session") && res.status() === 200,
+        { timeout: 30000 },
+      );
       await page.goto(url, { waitUntil: "domcontentloaded" });
+      await ready;
       if (name === "signin")
         await expect(page.getByText("Start local test session")).toBeVisible();
       if (name === "invalid")
         await expect(page.getByText("Story unavailable")).toBeVisible();
+      if (url.startsWith("/demo/"))
+        await expect(page.getByRole("group")).toHaveCSS("opacity", "1");
       await page.evaluate(async () => {
         await document.fonts.ready;
-        await Promise.all(
-          Array.from(document.images, (i) => {
-            i.loading = "eager";
-            return i.decode();
-          }),
-        );
+        for (const image of Array.from(document.images)) {
+          if (image.loading === "lazy")
+            image.scrollIntoView({ block: "center" });
+          await image.decode();
+        }
+        window.scrollTo(0, 0);
       });
       const overflow = await page.evaluate(
         () => document.documentElement.scrollWidth - innerWidth,
@@ -53,7 +68,7 @@ for (const width of [1440, 390, 768, 320]) {
           fullPage: [
             "gallery",
             "contact",
-            "thanks",
+            "thankyou",
             "missing",
             "signin",
           ].includes(name),
