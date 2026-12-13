@@ -167,3 +167,73 @@
     min-height: 580px;
   }
 }
+.open[data-opening="true"]::after {
+  content: "✦";
+  position: absolute;
+  inset: 44% 0 auto;
+  color: #ffe9a4;
+  pointer-events: none;
+  font: 64px var(--display);
+  animation: unseal 0.66s both;
+}
+.stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.stars i {
+  position: absolute;
+  top: 0;
+  font: 24px var(--display);
+  color: var(--gold);
+  animation: shower 1.6s ease-in both;
+}
+.stars i:nth-child(3n) {
+  color: #ff805e;
+  font-size: 16px;
+}
+@keyframes shower {
+  from {
+    transform: translateY(-50px) rotate(0);
+  }
+  to {
+    transform: translateY(92svh) rotate(240deg);
+    opacity: 0;
+  }
+}
+@keyframes unseal {
+  0% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+  55% {
+    opacity: 1;
+    text-shadow:
+      0 0 30px #fd9,
+      0 0 120px #fde9ac;
+  }
+  100% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
+}
+.letter {
+  animation: unfold 0.65s ease-out;
+}
+@keyframes unfold {
+  from {
+    clip-path: inset(48% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+.wish span:before {
+  animation: flicker 0.6s 6 alternate;
+}
+@keyframes flicker {
+  to {
+    transform: translateY(-60px) rotate(-6deg);
+    box-shadow: 0 0 36px 24px #f99c4170;
+  }
+}

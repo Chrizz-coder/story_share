@@ -1,5 +1,5 @@
 # Milestones and release sequence
-Status: M0 baseline complete. See PROGRESS_LOG for checkpoint results; owner selected cinematic / expanded scope. Work serially on one integration branch `redesign/storyshare-v2` with short milestone branches or a single cumulative draft PR if supported. Always start from latest integration HEAD. Do not start parallel tasks that edit the same files. Each phase needs evidence and a log entry.
+Status: M0–M7 local core checkpoint reached. See PROGRESS_LOG for checkpoint results; owner selected cinematic / expanded scope. Work serially on one integration branch `redesign/storyshare-v2` with short milestone branches or a single cumulative draft PR if supported. Always start from latest integration HEAD. Do not start parallel tasks that edit the same files. Each phase needs evidence and a log entry.
 
 | ID | Scope | Acceptance / checkpoint |
 |---|---|---|

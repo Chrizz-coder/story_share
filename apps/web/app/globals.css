@@ -125,7 +125,6 @@ footer .wrap,
 .btn:hover {
   background: #ffe1b6;
   color: #110d17;
-  transform: translateY(-2px);
 }
 .outline,
 .icon {
@@ -284,4 +283,43 @@ footer {
     animation: none !important;
     scroll-behavior: auto !important;
   }
+}
+label {
+  display: grid;
+  gap: 7px;
+  font-size: 15px;
+  min-width: 0;
+}
+input,
+textarea,
+select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 13px 16px;
+  border: 1px solid #8e798d;
+  background: #1c1422;
+  border-radius: 9px;
+  resize: vertical;
+  font-size: 16px;
+}
+input::file-selector-button {
+  color: var(--gold);
+  cursor: pointer;
+  background: none;
+  border: none;
+  font: inherit;
+}
+dialog {
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+  width: 100%;
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
 }

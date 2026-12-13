@@ -31,6 +31,7 @@ export default function Player({ story, mode, link }: Props) {
     "end",
   ];
   const [step, setStep] = useState(0);
+  const [opening, unseal] = useState(false);
   const [busy, setBusy] = useState(false);
   const [answer, answered] = useState("");
   const [error, setError] = useState("");
@@ -41,8 +42,16 @@ export default function Player({ story, mode, link }: Props) {
     setStep((n) => n + 1);
   }
   useEffect(() => {
-    if (step) content.current?.focus({ preventScroll: true });
+    if (step) content.current?.focus();
   }, [step]);
+  useEffect(() => {
+    if (!opening) return;
+    const timer = window.setTimeout(() => {
+      unseal(false);
+      setStep(1);
+    }, 650);
+    return () => clearTimeout(timer);
+  }, [opening]);
   async function reply(yes: boolean) {
     setBusy(true);
     setError("");
@@ -82,6 +91,21 @@ export default function Player({ story, mode, link }: Props) {
           </span>
           <Sound music={story.music} />
         </div>
+        {birthday && step === 1 && !reduce && (
+          <div className={s.stars} aria-hidden="true">
+            {Array.from({ length: 28 }, (_, i) => (
+              <i
+                key={i}
+                style={{
+                  left: ((i * 37) % 100) + "%",
+                  animationDelay: (i % 6) * 0.07 + "s",
+                }}
+              >
+                ✦
+              </i>
+            ))}
+          </div>
+        )}
         <motion.div
           role="group"
           aria-label={card.name}
@@ -89,7 +113,7 @@ export default function Player({ story, mode, link }: Props) {
           ref={content}
           className={s.scene}
           key={step}
-          initial={reduce ? false : { opacity: 0, y: 16 }}
+          initial={reduce || step === 0 ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.48 }}
         >
@@ -102,14 +126,22 @@ export default function Player({ story, mode, link }: Props) {
               <button
                 aria-label={card.action}
                 className={s.open}
-                onClick={next}
+                data-opening={opening}
+                onClick={() => {
+                  if (reduce || opening) {
+                    unseal(false);
+                    next();
+                  } else unseal(true);
+                }}
               >
                 <img
                   className={s.art}
                   src={"/art/" + template + ".webp"}
                   alt=""
                 />
-                <span className="btn">{card.action}</span>
+                <span className="btn">
+                  {opening ? "Continue" : card.action}
+                </span>
               </button>
             </>
           )}
@@ -143,11 +175,10 @@ export default function Player({ story, mode, link }: Props) {
             <>
               <article className={s.letter}>
                 <h2>
-                  {birthday
-                    ? "Happy " + (age ? age + "! " : "birthday, ")
-                    : "Dear "}
+                  {birthday ? "Happy birthday, " : "Dear "}
                   {nickname && birthday ? nickname : recipientName}
                 </h2>
+                {birthday && age && <p>Celebrating {age} years of you.</p>}
                 <p>{customMessage}</p>
                 <em>— {senderName}</em>
               </article>
@@ -230,7 +261,7 @@ export default function Player({ story, mode, link }: Props) {
           </span>
           {mode === "Demo" && (
             <Link href={"/proposal/create?type=" + template}>
-              Create yours ↗
+              Create yours →
             </Link>
           )}
         </div>

@@ -33,3 +33,17 @@ Global styles, Frame, Hero, icon, art, registry and first Player and studio comp
 
 ## M3 · Discovery after M2
 Replaced marketing sections and claims with the landing page, Collection, gallery, shared Player, generated local two-voice-choice soundtrack controls and demo routes. Hero arrows change the active preview. Web type-check passed. Captured and inspected discovery and home desktop/mobile in docs/evidence/spike. Refined art margins. Next connect a single studio, then verify interaction paths at M7.
+
+## M4 · Unified studio after b16dc35
+Replaced both creators with app/proposal/create and a /create redirect, added Account, Checkout and Share. Explicit server draft save at review, tab recovery during sign-in, bounded client compression, payment retry and mobile dialog. Web type-check passed. Playwright screenshots in docs/evidence/spike/editor-*. Next verify publication and answer flows after M5–M6. Google and hosted checkout unverified.
+
+## M5 · Core recipient implementation
+Player and /p/[id] now share the demo scenes, add gesture sound, burst, candle, paper reveal, symmetric choices, replay, retry and session deduplication. Removed the old forced-choice components, duplicate audio and unsupported plan UI. Next replace legacy public dashboard, verify all M4–M6 paths together. Demo entry screenshots in spike. Full chapter checks pending M7.
+
+## M6 · Dashboard and secondary pages
+Private My stories route, payment recovery, saved previews, draft deletion confirmation, account controls, status redirect, secondary pages and policy styling implemented. Kept legal Markdown unchanged. Mailto replaces the simulated contact form. Web type-check passed. No email was sent. Next run M7 browser, API, build and screenshot checks. Legacy status remains unowned and is not assigned to new accounts.
+
+## M7 · Core checkpoint after b16dc35
+- Both workspace type checks and builds passed in an isolated source copy. Chromium on local dev servers verified both full journeys, reduced motion, keyboard gift opening, audio toggle, photo upload, sign-in, simulated cancellation/retry, link copy, response, view deduplication, dashboard, refresh/edit/delete and offline retry. Tests ran in batches. Fixed a hover movement, ambiguous form selectors and initially invisible pre-hydration player content. Re-ran failed draft and publication checks successfully.
+- Four viewport sweeps passed including axe WCAG A/AA subset at 390. Reviewed screenshots of both layouts and form states. Replace early player captures with post-fix ones under docs/evidence/after at M10. No hosted credentials or live provider testing.
+- Dependency audit reported 7 critical findings including Next 14, MongoDB driver and authentication. Next test security updates before expanding. No production approval.
