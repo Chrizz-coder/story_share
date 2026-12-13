@@ -237,3 +237,20 @@
     box-shadow: 0 0 36px 24px #f99c4170;
   }
 }
+.canvas[data-kind="memory"] {
+  --glow: #184849;
+}
+.print {
+  animation: expose 0.5s ease-out;
+  max-width: min(510px, 96%);
+  overflow-wrap: anywhere;
+}
+.print img {
+  margin: auto;
+}
+@keyframes expose {
+  from {
+    opacity: 0.25;
+    filter: brightness(1.3);
+  }
+}

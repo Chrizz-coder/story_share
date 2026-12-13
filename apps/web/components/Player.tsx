@@ -5,6 +5,7 @@ import { useState, useRef, useEffect } from "react";
 import { RotateCcw, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { request } from "@/lib/request";
+import Film from "./Film";
 import Sound from "./Sound";
 import s from "./Player.module.css";
 
@@ -159,16 +160,7 @@ export default function Player({ story, mode, link }: Props) {
           )}
           {current === "photo" && (
             <>
-              <figure className={s.print}>
-                <img
-                  src={photos[0].src}
-                  alt={photos[0].caption || "A memory from " + senderName}
-                />
-                <figcaption>{photos[0].caption}</figcaption>
-              </figure>
-              <button className="btn" onClick={next}>
-                Read the note
-              </button>
+              <Film photos={photos} sender={senderName} done={next} />
             </>
           )}
           {current === "note" && (

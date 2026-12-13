@@ -46,6 +46,13 @@ for (const kind of kinds) {
       .locator("input[type=file]")
       .setInputFiles("apps/web/public/art/romantic.webp");
     await expect(button(p, "Remove photo")).toBeVisible();
+    if (kind === "memory") {
+      await p.getByLabel("Caption 1").fill("Trip to Capri");
+      await p
+        .locator("input[type=file]")
+        .setInputFiles("apps/web/public/art/memory.webp");
+      await p.getByLabel("Caption 2").fill("Evening light");
+    }
     await snap(p, "personalize");
     await press("Continue");
     await press("Preview");
@@ -54,6 +61,10 @@ for (const kind of kinds) {
     await d.getByRole("button", { name: "Mute music" }).click();
     await d.getByRole("button", { name: collection[kind].action }).click();
     if (birthday) await d.getByText("Blow out the candle").click();
+    if (kind === "memory") {
+      await d.getByText("Next photo").click();
+      await expect(d).toContainText("Evening light");
+    }
     await d.getByText("Read the note").click();
     await expect(d).toContainText("quiet mornings");
     await p.keyboard.press("Escape");
@@ -78,6 +89,14 @@ for (const kind of kinds) {
     await expect(button(recipient, collection[kind].action)).toBeVisible();
     await button(recipient, collection[kind].action).click();
     if (birthday) await button(recipient, "Blow out the candle").click();
+    if (kind === "memory") {
+      await expect(recipient.getByText("Trip to Capri")).toBeVisible();
+      await button(recipient, "Next photo").click();
+      await button(recipient, "Previous").click();
+      await button(recipient, "Autoplay").click();
+      await expect(recipient.getByText("Evening light")).toBeVisible();
+      await snap(recipient, "film");
+    }
     await button(recipient, "Read the note").click();
     if (birthday)
       await expect(recipient.getByRole("article")).toContainText("25 years");

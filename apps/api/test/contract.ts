@@ -5,7 +5,10 @@ import mongoose from "mongoose";
 import { graphql } from "graphql";
 import Proposal from "../src/models/Proposal.js";
 import schema from "../src/schema/index.js";
-import { checkCapture, checkSignature } from "../src/schema/resolvers/payment.js";
+import {
+  checkCapture,
+  checkSignature,
+} from "../src/schema/resolvers/payment.js";
 import { createContext } from "../src/context.js";
 import { validateStory } from "../src/schema/validators.js";
 
@@ -141,4 +144,27 @@ test("provider capture and HMAC checks", () => {
   assert.throws(() =>
     checkSignature({ ...signed, paymentId: "other" }, secret),
   );
+});
+test("film requires one to six bounded photos", async () => {
+  const sharp = (await import("sharp")).default;
+  const src =
+    "data:image/jpeg;base64," +
+    (
+      await sharp({
+        create: { width: 2, height: 2, channels: 3, background: "red" },
+      })
+        .jpeg()
+        .toBuffer()
+    ).toString("base64");
+  const film = { ...input, template: "memory" };
+  const photos = Array.from({ length: 6 }, (_, i) => ({
+    src,
+    caption: String(i),
+  }));
+  await assert.rejects(validateStory(film));
+  await assert.rejects(
+    validateStory({ ...film, photos: [...photos, ...photos] }),
+  );
+  await assert.rejects(validateStory({ ...input, photos }));
+  assert.equal((await validateStory({ ...film, photos })).photos.length, 6);
 });

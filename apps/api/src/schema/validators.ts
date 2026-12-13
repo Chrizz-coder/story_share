@@ -6,7 +6,7 @@ const name = z.string().trim().min(1).max(60);
 const input = z.object({
   recipientName: name,
   senderName: name,
-  template: z.enum(["romantic", "birthday"]),
+  template: z.enum(["romantic", "birthday", "memory"]),
   theme: z.enum(["midnight", "parchment"]),
   music: z.enum(["none", "nocturne", "dawn"]),
   customMessage: z.string().trim().min(1).max(1200),
@@ -20,7 +20,7 @@ const input = z.object({
         caption: z.string().trim().max(140),
       }),
     )
-    .max(1),
+    .max(6),
 });
 export const invalid = (message: string) =>
   new GraphQLError(message, { extensions: { code: "BAD_USER_INPUT" } });
@@ -29,6 +29,12 @@ export async function validateStory(raw: unknown) {
   if (!parsed.success)
     throw invalid("Check " + parsed.error.issues[0].path.join(" ") + ".");
   const story = parsed.data;
+  if (
+    story.template === "memory"
+      ? story.photos.length === 0
+      : story.photos.length > 1
+  )
+    throw invalid("Check the number of photos for this story.");
   if (story.template !== "romantic") story.question = null;
   if (story.template !== "birthday") {
     story.age = null;

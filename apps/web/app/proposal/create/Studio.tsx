@@ -48,6 +48,7 @@ export default function Studio({
   const modal = useRef<HTMLDialogElement>(null);
   const { template, recipientName, senderName, customMessage, photos } = story;
   const item = collection[template];
+  const film = template === "memory";
   function patch(value: Partial<Story>) {
     edit((old) => ({ ...old, ...value }));
     fail("");
@@ -114,16 +115,21 @@ export default function Studio({
     setBusy(true);
     fail("");
     try {
-      if (files.length !== 1) throw Error();
-      const file = files[0];
-      if (
-        file.size > 8000000 ||
-        !["image/png", "image/jpeg", "image/webp"].includes(file.type)
-      )
-        throw Error();
-      const src = await compressImage(file, 1100, 1100);
-      if (src.length > 560000) throw Error();
-      patch({ photos: [{ src, caption: "" }] });
+      const batch = Array.from(files);
+      if (film && batch.length + photos.length > 6)
+        return fail("Choose up to six photos.");
+      const next = film ? [...photos] : [];
+      for (const file of batch) {
+        if (
+          file.size > 8000000 ||
+          !["image/png", "image/jpeg", "image/webp"].includes(file.type)
+        )
+          throw Error();
+        const src = await compressImage(file, 1100, 1100);
+        if (src.length > 560000) throw Error();
+        next.push({ src, caption: "" });
+      }
+      patch({ photos: next });
     } catch {
       fail("Choose a valid JPG, PNG or WebP under 8 MB. Try a smaller image.");
     } finally {
@@ -157,6 +163,8 @@ export default function Studio({
       return fail("Enter an age between 1 and 130.");
     if (step === 1 && (!recipientName.trim() || !senderName.trim()))
       return fail("Enter both names.");
+    if (step === 2 && film && !photos.length)
+      return fail("Select at least one photograph.");
     if (step === 2 && !customMessage.trim())
       return fail("Write a message first.");
     move(step + 1);
@@ -213,6 +221,7 @@ export default function Studio({
                   if (k !== template)
                     patch({
                       template: k,
+                      photos: k === "memory" ? photos : photos.slice(0, 1),
                       age: null,
                       nickname: null,
                       question: null,
@@ -297,9 +306,11 @@ export default function Studio({
                 </label>
               )}
               <label>
-                Photo (optional) · JPG, PNG or WebP up to 8 MB
+                {film ? "1–6 photos" : "Photo (optional)"} · JPG, PNG or WebP up
+                to 8 MB
                 <input
                   type="file"
+                  multiple={film}
                   accept="image/jpeg,image/png,image/webp"
                   disabled={busy}
                   onChange={(e) => {
@@ -311,7 +322,27 @@ export default function Studio({
               {photos.map((photo, i) => (
                 <div className={s.photo} key={i}>
                   <img src={photo.src} alt="Selected photo" />
-                  <button onClick={() => patch({ photos: [] })}>
+                  {film && (
+                    <label>
+                      Caption {i + 1}
+                      <input
+                        value={photo.caption}
+                        maxLength={140}
+                        onChange={(e) =>
+                          patch({
+                            photos: photos.map((x, j) =>
+                              i === j ? { ...x, caption: e.target.value } : x,
+                            ),
+                          })
+                        }
+                      />
+                    </label>
+                  )}
+                  <button
+                    onClick={() =>
+                      patch({ photos: photos.filter((_, j) => i !== j) })
+                    }
+                  >
                     Remove photo
                   </button>
                 </div>

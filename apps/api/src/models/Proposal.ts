@@ -19,7 +19,7 @@ const ProposalSchema = new Schema(
     senderName: { type: String, required: true },
     template: {
       type: String,
-      enum: ["romantic", "marriage", "date", "birthday", "custom"],
+      enum: ["romantic", "marriage", "date", "birthday", "custom", "memory"],
       required: true,
     },
     customMessage: { type: String, default: "" },

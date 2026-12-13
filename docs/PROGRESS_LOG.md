@@ -50,3 +50,6 @@ Private My stories route, payment recovery, saved previews, draft deletion confi
 
 ### M7 dependency hardening
 A production dependency audit motivated upgrading Next.js to 15.5.29 and NextAuth to 4.24.15, MongoDB driver via Mongoose 9, Apollo Server 6 with Express 4 adapter and GraphQL 17, Sharp and related packages. Kept development scripts. Apollo failed startup with mixed CommonJS/ESM GraphQL types. Switched API to ES modules and confirmed /graphql hello and all 4 API tests. pnpm audit --prod now reports no known vulnerabilities. Recheck clean builds and browser journeys on final lockfile. Requires Node >=22.18.
+
+## M8 · Memory Film after f437c6e
+Both core publication journeys passed on updated dependencies. Added Film, registry art, server schema and 1–6 photo validation, captions, previous/next controls, opt-in autoplay and closing note. pnpm --filter api test passed 5/5 including six-photo boundary, web type-check passed, Chromium publish memory passed with two uploads, captions, previous, autoplay and published replay. See docs/evidence/after/film-1440.jpg. Next add invitation and thank-you.
