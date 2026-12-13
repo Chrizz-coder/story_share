@@ -14,3 +14,11 @@ Status: planning. Evidence: user's Codex onboarding screenshot reports pnpm 10.3
 - Migration/rollback notes:
 - Commit SHA / PR URL (only if available):
 - Next milestone and approval required:
+
+## M0 · Baseline verified at 840bf91
+
+- Clean integration branch matched GitHub. Node 24.22.3, pnpm 10.33.0, MongoDB ping, API health and Next proxy passed. In an isolated archive of HEAD, both workspaces passed pnpm type-check and build. Existing Browserslist warning.
+- Confirmed client pricing, unbound unlock, public private fields, absent viewer identity, duplicate editors, missing age/nickname query, coercive decline, unmanaged timers, simulated contact and unsupported marketing claims. Confetti was hoisted at root.
+- Added Playwright config, tests/fixture.cjs, smoke check, CI build steps and before images in docs/evidence/before. CHROMIUM_PATH=/usr/bin/chromium pnpm exec playwright test passed 1/1. Used a synthetic birthday in local storyshare_v2_dev and removed just that inserted record. Captures include entrance transitions. No provider credentials used.
+- Inspected birthday WebP, GIF and sampled MP4. Reviewed returned HTML headings of all six reference sites for product hierarchy, invitation discovery and titles. No third-party designs or media incorporated.
+- Next implement M1 owner authentication and atomic publication. Legacy owner recovery and live provider checks require separate review.

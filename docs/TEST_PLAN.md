@@ -27,3 +27,5 @@ On PR: frozen lockfile install; type checks, lint once configured, builds, unit/
 
 ## Visual evidence
 Capture actual before/after 1440x900 and 390x844 home, studio, two recipient chapters, checkout states; test 768 and 320. Use synthetic data. Store small approved baseline snapshots in test folder; CI artifact for large screenshots, videos, traces. Do not commit personal data. Include screenshot links/paths only if they actually exist. Browser availability is a prerequisite; install permitted browsers or mark blocked. Release blocker: critical security, failed core flows, missing entitlement checks, inaccessible decline, broken legacy links, or payment verification not completed in test mode. Live payment/email still need owner-controlled go-live validation.
+
+Use CHROMIUM_PATH=/usr/bin/chromium pnpm exec playwright test with isolated local services. Omit CHROMIUM_PATH for Playwright-managed Chromium.

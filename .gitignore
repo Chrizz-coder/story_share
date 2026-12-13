@@ -23,3 +23,6 @@ pnpm-debug.log*
 *.tsbuildinfo
 .turbo/
 mongodb-bin/
+
+playwright-report/
+test-results/
