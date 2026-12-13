@@ -49,6 +49,7 @@ export default function Studio({
   const { template, recipientName, senderName, customMessage, photos } = story;
   const item = collection[template];
   const film = template === "memory";
+  const invite = template === "invitation";
   function patch(value: Partial<Story>) {
     edit((old) => ({ ...old, ...value }));
     fail("");
@@ -165,6 +166,12 @@ export default function Studio({
       return fail("Enter both names.");
     if (step === 2 && film && !photos.length)
       return fail("Select at least one photograph.");
+    if (
+      step === 1 &&
+      invite &&
+      (!story.eventTitle?.trim() || !story.venue?.trim() || !story.eventTime)
+    )
+      return fail("Enter the event, date, time and location.");
     if (step === 2 && !customMessage.trim())
       return fail("Write a message first.");
     move(step + 1);
@@ -174,6 +181,7 @@ export default function Studio({
       key={template + photos.length + !!story.question}
       story={{
         ...story,
+        question: invite ? "Will you join me?" : story.question?.trim(),
         recipientName: recipientName || "Someone special",
         senderName: senderName || "You",
         customMessage: customMessage || "Your words will appear here.",
@@ -218,6 +226,14 @@ export default function Studio({
                 aria-pressed={k === template}
                 className={s.choice}
                 onClick={() => {
+                  if (
+                    k !== template &&
+                    photos.length > 1 &&
+                    !confirm(
+                      "Switching stories keeps only the first photo. Continue?",
+                    )
+                  )
+                    return;
                   if (k !== template)
                     patch({
                       template: k,
@@ -225,6 +241,9 @@ export default function Studio({
                       age: null,
                       nickname: null,
                       question: null,
+                      venue: null,
+                      eventTitle: null,
+                      eventTime: null,
                     });
                 }}
               >
@@ -254,6 +273,38 @@ export default function Studio({
                   onChange={(e) => patch({ senderName: e.target.value })}
                 />
               </label>
+              {invite && (
+                <>
+                  <label>
+                    Event title
+                    <input
+                      maxLength={100}
+                      value={story.eventTitle || ""}
+                      onChange={(e) => patch({ eventTitle: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    Date and time at the venue
+                    <input
+                      type="datetime-local"
+                      value={story.eventTime || ""}
+                      onChange={(e) => patch({ eventTime: e.target.value })}
+                    />
+                  </label>
+                  <label>
+                    Location
+                    <input
+                      maxLength={100}
+                      value={story.venue || ""}
+                      onChange={(e) => patch({ venue: e.target.value })}
+                    />
+                  </label>
+                  <p>
+                    The ticket shows local time at this location. No booking is
+                    made.
+                  </p>
+                </>
+              )}
               {template === "birthday" && (
                 <>
                   <label>

@@ -168,3 +168,22 @@ test("film requires one to six bounded photos", async () => {
   await assert.rejects(validateStory({ ...input, photos }));
   assert.equal((await validateStory({ ...film, photos })).photos.length, 6);
 });
+test("event requires a real wall time and appreciation never requests an answer", async () => {
+  const event = {
+    ...input,
+    template: "invitation",
+    venue: "Hall",
+    eventTitle: "Jazz",
+  };
+  await assert.rejects(
+    validateStory({ ...event, eventTime: "2027-02-31T10:20" }),
+  );
+  assert.ok(
+    (await validateStory({ ...event, eventTime: "2027-02-28T10:20" })).question,
+  );
+  assert.equal(
+    (await validateStory({ ...input, template: "thanks", question: "RSVP" }))
+      .question,
+    null,
+  );
+});

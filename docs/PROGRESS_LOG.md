@@ -53,3 +53,6 @@ A production dependency audit motivated upgrading Next.js to 15.5.29 and NextAut
 
 ## M8 · Memory Film after f437c6e
 Both core publication journeys passed on updated dependencies. Added Film, registry art, server schema and 1–6 photo validation, captions, previous/next controls, opt-in autoplay and closing note. pnpm --filter api test passed 5/5 including six-photo boundary, web type-check passed, Chromium publish memory passed with two uploads, captions, previous, autoplay and published replay. See docs/evidence/after/film-1440.jpg. Next add invitation and thank-you.
+
+## M9 · Invitations and gratitude after 029dc34
+Added the ticket and folded card to the registry, Studio, recipient, server fields and validators. Date/time is wall time at the venue, without booking. Thank-you has no answer path. Web type-check and six API tests passed. Both Chromium journeys passed including payment retry, saved content, ticket time, positive reply and private status. See docs/evidence/after/ticket-1440.jpg. Next run M10 across all five.

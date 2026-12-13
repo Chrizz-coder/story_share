@@ -26,6 +26,7 @@ export default function Player({ story, mode, link }: Props) {
   const chapters = [
     "open",
     ...(birthday ? ["wish"] : []),
+    ...(template === "invitation" ? ["ticket"] : []),
     ...(photos.length ? ["photo"] : []),
     "note",
     ...(question ? ["question"] : []),
@@ -158,6 +159,22 @@ export default function Player({ story, mode, link }: Props) {
               <button onClick={next}>Skip</button>
             </>
           )}
+          {current === "ticket" && (
+            <>
+              <article className={s.ticket}>
+                <span>ADMIT TWO</span>
+                <h2>{story.eventTitle || "Your event"}</h2>
+                <time>
+                  {story.eventTime?.replace("T", " · ") || "Date and time"}
+                </time>
+                <p>{story.venue || "Your location"}</p>
+                <small>Local time at the venue</small>
+              </article>
+              <button className="btn" onClick={next}>
+                Open message
+              </button>
+            </>
+          )}
           {current === "photo" && (
             <>
               <Film photos={photos} sender={senderName} done={next} />
@@ -231,8 +248,14 @@ export default function Player({ story, mode, link }: Props) {
                   : "With love"}
               </div>
               <h1>
-                {birthday ? "Happy birthday" : "For you"},{" "}
-                <em>{recipientName}.</em>
+                {birthday
+                  ? "Happy birthday"
+                  : template === "thanks"
+                    ? "Thank you"
+                    : template === "invitation"
+                      ? "Until next time"
+                      : "For you"}
+                , <em>{recipientName}.</em>
               </h1>
               <p>From {senderName}</p>
               <button

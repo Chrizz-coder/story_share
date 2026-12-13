@@ -1,4 +1,3 @@
-
 const common = `
  recipientName: String!
  senderName: String!
@@ -8,6 +7,9 @@ const common = `
  music: String!
  age: Int
  nickname: String
+ eventTitle:String
+ eventTime:String
+ venue:String
  question: String
 `;
 export const typeDefs = `

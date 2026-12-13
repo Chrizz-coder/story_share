@@ -16,6 +16,6 @@ export async function request<T>(
   return Object.values(result.data as Record<string, T>)[0];
 }
 export const fields =
-  "template senderName recipientName customMessage age nickname question photos{src caption} theme music";
+  "template senderName recipientName customMessage age nickname eventTitle eventTime venue question photos{src caption} theme music";
 export const statusFields =
   "id shareUnlocked publicId checkoutStarted response viewCount";

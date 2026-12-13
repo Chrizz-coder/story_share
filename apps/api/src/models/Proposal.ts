@@ -6,6 +6,9 @@ const ProposalSchema = new Schema(
     owner: String,
     publicId: String,
     question: String,
+    eventTitle: String,
+    eventTime: String,
+    venue: String,
     response: { type: String, enum: ["accepted", "declined"] },
     visits: [String],
     checkout: {
@@ -19,7 +22,16 @@ const ProposalSchema = new Schema(
     senderName: { type: String, required: true },
     template: {
       type: String,
-      enum: ["romantic", "marriage", "date", "birthday", "custom", "memory"],
+      enum: [
+        "romantic",
+        "marriage",
+        "date",
+        "birthday",
+        "custom",
+        "memory",
+        "invitation",
+        "thanks",
+      ],
       required: true,
     },
     customMessage: { type: String, default: "" },

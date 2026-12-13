@@ -110,7 +110,9 @@ export const ProposalMutations = {
   async respond(_: unknown, { id, yes }: ID & { yes: boolean }) {
     const filter = {
       ...audience(id),
-      template: { $in: ["romantic", "marriage", "custom", "date"] },
+      template: {
+        $in: ["romantic", "marriage", "custom", "date", "invitation"],
+      },
       $or: [
         { schemaVersion: { $exists: false } },
         { question: { $type: "string", $ne: "" } },

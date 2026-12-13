@@ -32,6 +32,11 @@ for (const kind of kinds) {
     );
     await p.getByLabel("Recipient name").fill("Luna");
     await p.getByLabel("Your name").fill("Ari");
+    if (kind === "invitation") {
+      await p.getByLabel("Event title").fill("An evening concert");
+      await p.getByLabel("Date and time at the venue").fill("2027-07-20T20:00");
+      await p.getByLabel("Location").fill("Music Hall");
+    }
     if (birthday) {
       await p.getByLabel("Age (optional)").fill("25");
       await p.getByLabel("Nickname").fill("Moon");
@@ -60,6 +65,7 @@ for (const kind of kinds) {
     await d.getByRole("button", { name: "Play music" }).click();
     await d.getByRole("button", { name: "Mute music" }).click();
     await d.getByRole("button", { name: collection[kind].action }).click();
+    if (kind === "invitation") await d.getByText("Open message").click();
     if (birthday) await d.getByText("Blow out the candle").click();
     if (kind === "memory") {
       await d.getByText("Next photo").click();
@@ -88,6 +94,12 @@ for (const kind of kinds) {
     await recipient.goto(url);
     await expect(button(recipient, collection[kind].action)).toBeVisible();
     await button(recipient, collection[kind].action).click();
+    if (kind === "invitation") {
+      await expect(recipient.getByRole("article")).toContainText("Music Hall");
+      await expect(recipient.getByRole("article")).toContainText("20:00");
+      await snap(recipient, "ticket");
+      await button(recipient, "Open message").click();
+    }
     if (birthday) await button(recipient, "Blow out the candle").click();
     if (kind === "memory") {
       await expect(recipient.getByText("Trip to Capri")).toBeVisible();
@@ -101,6 +113,7 @@ for (const kind of kinds) {
     if (birthday)
       await expect(recipient.getByRole("article")).toContainText("25 years");
     await button(recipient, "Continue").click();
+    if (kind === "invitation") await button(recipient, "Yes").click();
     if (kind === "romantic") await button(recipient, "No").click();
     await button(recipient, "Replay").click();
     await recipient.reload();
@@ -110,7 +123,9 @@ for (const kind of kinds) {
     await expect(p.locator("article")).toContainText("1 open");
     if (kind === "romantic")
       await expect(p.locator("article")).toContainText("declined");
-    await snap(p, "dashboard");
+    if (kind === "invitation")
+      await expect(p.locator("article")).toContainText("accepted");
+    if (kind === "romantic" || birthday) await snap(p, "dashboard");
     await p.getByRole("link", { name: "Preview", exact: true }).click();
     await expect(p.getByLabel("Recipient link")).toHaveValue(url);
     expect(errors).toEqual([]);

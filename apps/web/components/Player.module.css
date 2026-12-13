@@ -254,3 +254,51 @@
     filter: brightness(1.3);
   }
 }
+.canvas[data-kind="invitation"] {
+  --glow: #6d2022;
+}
+.canvas[data-kind="thanks"] {
+  --glow: #3b4d35;
+}
+.canvas[data-kind="thanks"] .letter {
+  background: #ebedd8;
+  color: #283b26;
+}
+.canvas[data-kind="thanks"] .letter:before {
+  content: "❧";
+  display: block;
+  font: 40px Georgia;
+  text-align: center;
+  color: #4d643d;
+}
+.ticket {
+  width: min(540px, 96%);
+  padding: clamp(24px, 7cqw, 54px);
+  margin-bottom: 32px;
+  background: #f4d4a1;
+  color: #512125;
+  outline: 2px solid #955137;
+  outline-offset: -12px;
+  mask:
+    radial-gradient(13px at 0 65%, transparent 99%, #000) left/51% 100%
+      no-repeat,
+    radial-gradient(13px at 100% 65%, transparent 99%, #000) right/51% 100%
+      no-repeat;
+}
+.ticket span {
+  font-size: 12px;
+  letter-spacing: 0.32em;
+}
+.ticket h2 {
+  font-size: clamp(30px, 6cqw, 52px);
+  margin: 24px auto;
+  padding-bottom: 20px;
+  border-bottom: 2px dashed #955137;
+}
+.ticket time {
+  font-size: 20px;
+  font-weight: bold;
+}
+.ticket p {
+  margin: 4px;
+}

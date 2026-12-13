@@ -6,13 +6,16 @@ const name = z.string().trim().min(1).max(60);
 const input = z.object({
   recipientName: name,
   senderName: name,
-  template: z.enum(["romantic", "birthday", "memory"]),
+  template: z.enum(["romantic", "birthday", "memory", "invitation", "thanks"]),
   theme: z.enum(["midnight", "parchment"]),
   music: z.enum(["none", "nocturne", "dawn"]),
   customMessage: z.string().trim().min(1).max(1200),
   age: z.number().int().min(1).max(130).nullish(),
   nickname: optional,
   question: optional,
+  eventTitle: optional,
+  eventTime: optional,
+  venue: optional,
   photos: z
     .array(
       z.object({
@@ -35,7 +38,22 @@ export async function validateStory(raw: unknown) {
       : story.photos.length > 1
   )
     throw invalid("Check the number of photos for this story.");
-  if (story.template !== "romantic") story.question = null;
+  if (story.template === "invitation") {
+    const date = story.eventTime;
+    if (
+      !story.eventTitle ||
+      !story.venue ||
+      !date ||
+      !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(date) ||
+      isNaN(Date.parse(date + "Z")) ||
+      new Date(date + "Z").toISOString().slice(0, 16) !== date
+    )
+      throw invalid("Include an event, valid date, time and location.");
+    story.question = "Will you join me?";
+  } else {
+    story.eventTitle = story.venue = story.eventTime = null;
+    if (story.template !== "romantic") story.question = null;
+  }
   if (story.template !== "birthday") {
     story.age = null;
     story.nickname = null;
