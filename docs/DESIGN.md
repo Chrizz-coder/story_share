@@ -34,3 +34,14 @@ UI feedback 120–220ms; transitions 250–450ms; special reveals 600–1200ms, 
 
 ## Visual acceptance
 At 1440, 768, 390 and 320px: no clipping or horizontal scroll, clear hierarchy, usable forms, legible text. Capture before/after screenshots and inspect them (not simply assert screenshot exists). One coherent visual language, distinct chapter designs, real demo interaction, no placeholder art in shipped primary flows. Approval required on home/studio and one recipient scene before full visual implementation.
+
+## Rendered direction
+Bodoni Moda and DM Sans variable fonts via Fontsource (OFL). Original envelope and gift artwork generated for StoryShare, compressed to local WebP. Custom star-envelope SVG. CSS tokens in globals.css use warmer champagne #e5c394 for text. The angled frame competed with the seal and overlapped controls on narrow screens. The split composition won. See docs/evidence/spike. Keep photography still and animate chapter transitions around it.
+
+## Final components and provenance
+
+Next.js serves responsive WebP artwork on the homepage and in the gallery, editor picker and dashboard. Local image optimization is restricted to the public art directory. Personal photographs stay in the existing authenticated draft or recipient payload and bypass the public image cache.
+
+The hero, gallery and opening chapters reuse originals in apps/web/public/art. The envelope is a single generated still. The four additional objects were generated as a contact sheet for this project, separated into individual squares and encoded in WebP. Demo film frames use the same artwork. No third-party reference art or customer photos were included. The birthday folder remains reference-only. Original CSS creates the tap candle, star burst, theater ticket, paper reveal and print mounts. Sound.tsx synthesizes two short melodies with Web Audio only after a click. Existing MP3 assets remain unused pending rights confirmation.
+
+The design uses warm ivory on midnight, gold for actions and italic emphasis, thin borders and large display titles. The desktop gallery leads with two wide pieces followed by three smaller stories. On mobile, the studio preview is a native dialog with an explicit close action and Escape support. The first recipient scene is visible before the entrance transition can start. Motion preferences suppress timed decorative transitions. The keyboard and touch use the same buttons for acceptance and decline.

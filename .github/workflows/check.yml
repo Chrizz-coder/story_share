@@ -1,0 +1,31 @@
+name: StoryShare checks
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:8
+        ports: ['27017:27017']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm --filter api type-check && pnpm --filter web type-check
+      - run: pnpm --filter api build && pnpm --filter web build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm --filter api test
+      - name: Run browser tests with simulated checkout
+        run: |
+          bash tests/local.sh > "$RUNNER_TEMP/storyshare.log" 2>&1 &
+          trap 'kill $!' EXIT
+          curl --retry 40 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:4000/health
+          curl --retry 40 --retry-connrefused --retry-delay 2 -fsS http://127.0.0.1:3000/ -o /dev/null
+          pnpm exec playwright test

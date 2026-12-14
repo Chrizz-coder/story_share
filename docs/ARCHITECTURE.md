@@ -1,5 +1,5 @@
 # Architecture and corrective work
-Source-level audit of Chrizz-coder/story_share main; revalidate against task HEAD. Onboarding screenshot reports both type checks and proposal creation/retrieval/cleanup passed; build, full browser suite and live payments/email are not verified.
+The first sections describe the historical audit on main. For the current branch see [implementation decisions](#m1-implementation-decisions), [rollback](#release-candidate-implementation-and-rollback) and [local verification](REVIEW.md).
 
 ## Confirmed source observations and required fixes
 - `apps/web/app/(landing)/page.tsx` has hardcoded 50K+/2M+/120+/99.9% and unrelated `sections/Testimonials.tsx` entries: remove unless independently substantiated.
@@ -14,5 +14,19 @@ Source-level audit of Chrizz-coder/story_share main; revalidate against task HEA
 ## Proposed architecture (adapt to current layout)
 `apps/web/components/story/` shared StoryPlayer, Chapter, StoryControls, StoryError, motion hooks; `apps/web/components/experiences/{romantic,birthday,memory-film,date-invitation,thank-you}/`; `apps/web/lib/story/` typed template registry, fixture validation and view models; `apps/web/components/studio/` wizard, preview, inputs; existing CSS Modules with `app/globals.css` tokens. `apps/api/src/` existing resolvers/models/services with focused story authorization, payment service, validators and tests. Keep GraphQL contracts backward compatible. Prefer typed per-template data and schema version; avoid a free-form arbitrary script or HTML editor. Introduce route names only after compatibility review.
 
-## Migration strategy
+## Historical migration proposal (superseded by the prototype policy)
 Record existing schema, sample synthetic legacy fixtures, define published/unpaid legacy behavior and entitlement reconciliation with owner before changes. New records use schemaVersion and new opaque link; old routes and known paid links resolve without changing URL. Additive optional fields first, versioned adapter, fixture tests; dry-run any migration against isolated database. Never run a real migration until reviewed backups, rollback, and owner approval. Security fix may require a separate release before redesign; no claim that previous users are unaffected until tested.
+
+## M1 implementation decisions
+- The NextAuth JWT subject is attested by the Next.js POST proxy with a shared server-only HMAC key, timestamp and serialized body. Do not expose either server secret. API responses are uncached. Enforce TLS, request size and per-client throttling at ingress. Current process limiter sees one shared proxy address.
+- New proposals have schemaVersion 2. Owner editing/deletion closes when checkout begins. A single embedded order binds a 2900 paise INR capture and unique payment ID to one document. Conditional writes support retry without a replica set. Retry also checks provider payments before checkout. Both Razorpay key modes work through the same verification path. Use test credentials or simulation for development. Legacy unbound order creation, direct unlock and unauthenticated writes to drafts are retired. Old order records are untouched. Coordinate API and web release. There are no customer migration obligations.
+- A 192-bit bearer link resolves only after payment and omits owner status. Possession allows one answer. Visits deduplicate the last 128 session IDs. Legacy IDs without schemaVersion retain historical visibility including unpaid links and old status queries. No legacy ownership guessed. Require owner decision before restricting these. Legacy inline images are used, external tracking URLs omitted.
+- Local tests use a fresh random NextAuth subject per sign-in and explicitly guarded simulated orders. No email delivery. Provider webhook reconciliation, legacy recovery and refund policy require review before launch.
+
+## Release candidate implementation and rollback
+
+For v2 replies the player generates a random 128-bit ID and keeps it in memory for retries. The first answer and ID are saved together. A retry succeeds only when the ID and answer both match. Another visitor receives the same error for either answer, so retry behavior does not disclose the stored choice. The ID is excluded from default model reads and all GraphQL output. Reloading the player discards it. This protects reply confidentiality while preserving first-reply semantics for anyone holding the link. It does not verify the recipient's identity.
+
+The API uses GraphQL 17 and Apollo Server 6 with the Express 4 adapter. ES modules keep a single instance of the GraphQL types. Next.js 15 awaits dynamic route parameters. API and web development scripts are unchanged. The web registry in apps/web/lib/stories.ts and server validator explicitly support romantic, birthday, memory, invitation and thanks. Existing date/marriage/custom records use the historical romance fallback. React escapes text. The server accepts up to six JPEGs for memory, one elsewhere, limits each encoded input to 560,000 characters and each re-encoded file to 410,000 bytes. No third-party storage is used. The invitation stores wall time at the specified venue. There is no automatic timezone conversion.
+
+See [deployment](DEPLOYMENT.md) for the current configuration, checks and rollback. No historical ownership recovery or data rewrite is required for this prototype. Never run the old unrestricted reader against a database containing private v2 drafts.

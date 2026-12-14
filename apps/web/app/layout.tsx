@@ -1,32 +1,23 @@
-import type { Metadata } from 'next';
-import './globals.css';
-import ApolloWrapper from '@/components/ApolloWrapper';
-import { AudioProvider } from '@/context/AudioContext';
-import NextAuthProvider from '@/components/NextAuthProvider';
-
-export const metadata: Metadata = {
-  title: 'StoryShare — Create & Share Your Moments',
+import "@fontsource-variable/dm-sans";
+import "@fontsource-variable/bodoni-moda";
+import "@fontsource-variable/bodoni-moda/wght-italic.css";
+import "./globals.css";
+import NextAuthProvider from "@/components/NextAuthProvider";
+export const metadata = {
+  title: "StoryShare — Moments in Motion",
   description:
-    'Join thousands sharing their most memorable moments. Premium stories, real-time reactions, and beautiful 24-hour content.',
-  keywords: 'stories, sharing, social, moments, creator platform',
-  openGraph: {
-    title: 'StoryShare — Create & Share Your Moments',
-    description: 'Join thousands sharing their most memorable moments.',
-    type: 'website',
-  },
+    "Make a moment. Leave a memory. Create a digital gift with photos, words and music.",
+  referrer: "no-referrer",
 };
-
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en">
       <body>
-        <ApolloWrapper>
-          <NextAuthProvider>
-            <AudioProvider>
-              {children}
-            </AudioProvider>
-          </NextAuthProvider>
-        </ApolloWrapper>
+        <NextAuthProvider>{children}</NextAuthProvider>
       </body>
     </html>
   );

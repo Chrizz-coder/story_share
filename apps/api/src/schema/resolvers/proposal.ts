@@ -1,94 +1,168 @@
-import { GraphQLError } from 'graphql';
-import Proposal from '../../models/Proposal';
-import Order from '../../models/Order';
+import { randomBytes } from "node:crypto";
+import Proposal from "../../models/Proposal.js";
+import { owner, Context } from "../../context.js";
+import { invalid, validateStory } from "../validators.js";
 
+type ID = { id: string };
+export const unavailable = () => invalid("Story unavailable.");
+export function objectId(id: string) {
+  if (!/^[a-f0-9]{24}$/i.test(id)) throw unavailable();
+  return id;
+}
+export const mine = (id: string, ctx: Context) => ({
+  _id: objectId(id),
+  owner: owner(ctx),
+  schemaVersion: 2,
+});
+const legacy = (id: string) => ({
+  _id: objectId(id),
+  schemaVersion: { $exists: false },
+});
+function audience(id: string) {
+  if (/^[A-Za-z0-9_-]{32}$/.test(id))
+    return { schemaVersion: 2, publicId: id, shareUnlocked: true };
+  return legacy(id);
+}
+export function privateView(doc: any) {
+  if (!doc) throw unavailable();
+  return {
+    ...doc.toObject(),
+    id: doc.id,
+    publicId: doc.shareUnlocked ? doc.publicId : null,
+    checkoutStarted: Boolean(doc.checkout?.orderId),
+  };
+}
+function adapt(doc: any) {
+  if (!doc) throw unavailable();
+  const data = doc.toObject();
+  if (!data.schemaVersion) {
+    data.template = data.template === "birthday" ? "birthday" : "romantic";
+    data.question = data.template === "romantic" ? "Will you be mine?" : null;
+    data.photos =
+      data.photoData &&
+      /^data:image\/(jpeg|png|webp);base64,/.test(data.photoData)
+        ? [{ src: data.photoData, caption: "" }]
+        : [];
+    data.music = data.music === "none" ? "none" : "nocturne";
+    data.theme = "midnight";
+  }
+  return data;
+}
 export const ProposalQueries = {
-  getProposal: async (_: any, { id }: { id: string }) => {
-    try {
-      const proposal = await Proposal.findById(id);
-      if (!proposal) {
-        throw new GraphQLError('Proposal not found');
-      }
-      // Ensure we map _id to id
-      return {
-        ...proposal.toObject(),
-        id: proposal._id.toString(),
-      };
-    } catch (error) {
-      console.error('Error fetching proposal:', error);
-      throw new GraphQLError('Failed to fetch proposal');
-    }
+  async story(_: unknown, { id }: ID) {
+    return adapt(await Proposal.findOne(audience(id)));
+  },
+  async getProposal(_: unknown, { id }: ID) {
+    return privateView(await Proposal.findOne(legacy(id)));
+  },
+  async myStory(_: unknown, { id }: ID, ctx: Context) {
+    return privateView(await Proposal.findOne(mine(id, ctx)));
+  },
+  async myStories(_: unknown, { before }: { before?: string }, ctx: Context) {
+    const rows = await Proposal.find({
+      owner: owner(ctx),
+      schemaVersion: 2,
+      ...(before ? { _id: { $lt: objectId(before) } } : {}),
+    })
+      .select("-photos -visits")
+      .sort({ _id: -1 })
+      .limit(20);
+    return rows.map(privateView);
   },
 };
-
+const editable = {
+  "checkout.orderId": { $exists: false },
+  shareUnlocked: false,
+};
 export const ProposalMutations = {
-  createProposal: async (_: any, { input }: { input: any }) => {
-    try {
-      const proposal = new Proposal(input);
-      await proposal.save();
-      return {
-        ...proposal.toObject(),
-        id: proposal._id.toString(),
-      };
-    } catch (error) {
-      console.error('Error creating proposal:', error);
-      throw new GraphQLError('Failed to create proposal');
-    }
-  },
-  acceptProposal: async (_: any, { id }: { id: string }) => {
-    try {
-      const proposal = await Proposal.findByIdAndUpdate(
-        id,
-        { accepted: true },
-        { new: true }
+  async saveStory(
+    _: unknown,
+    { id, input }: { id?: string; input: unknown },
+    ctx: Context,
+  ) {
+    const user = owner(ctx);
+    const fields = await validateStory(input);
+    if (id)
+      return privateView(
+        await Proposal.findOneAndUpdate(
+          { ...mine(id, ctx), ...editable },
+          { $set: fields },
+          { returnDocument: "after" },
+        ),
       );
-      if (!proposal) throw new GraphQLError('Proposal not found');
-      return {
-        ...proposal.toObject(),
-        id: proposal._id.toString(),
-      };
-    } catch (error) {
-      console.error('Error accepting proposal:', error);
-      throw new GraphQLError('Failed to accept proposal');
-    }
+    return privateView(
+      await Proposal.create({
+        ...fields,
+        owner: user,
+        schemaVersion: 2,
+        publicId: randomBytes(24).toString("base64url"),
+      }),
+    );
   },
-  incrementViewCount: async (_: any, { id }: { id: string }) => {
-    try {
-      const proposal = await Proposal.findByIdAndUpdate(
-        id,
+  async deleteDraft(_: unknown, { id }: ID, ctx: Context) {
+    if (
+      !(await Proposal.deleteOne({ ...mine(id, ctx), ...editable }))
+        .deletedCount
+    )
+      throw unavailable();
+    return true;
+  },
+  async respond(
+    _: unknown,
+    { id, yes, replyId }: ID & { yes: boolean; replyId: string },
+  ) {
+    if (!/^[a-f0-9]{32}$/.test(replyId)) throw invalid("Invalid reply.");
+    const filter = {
+      ...audience(id),
+      template: {
+        $in: ["romantic", "marriage", "custom", "date", "invitation"],
+      },
+      $or: [
+        { schemaVersion: { $exists: false } },
+        { question: { $type: "string", $ne: "" } },
+      ],
+    };
+    const response = yes ? "accepted" : "declined";
+    const updated = await Proposal.updateOne(
+      { ...filter, response: null, accepted: { $ne: true } },
+      { $set: { response, accepted: yes, replyId } },
+    );
+    // A different link holder must get the same result for either guess.
+    // Only the original submission can confirm a retry after a lost response.
+    if (
+      !updated.matchedCount &&
+      !(await Proposal.exists({ ...filter, response, replyId }))
+    )
+      throw invalid("This link already has an answer or is unavailable.");
+    return true;
+  },
+  async recordView(_: unknown, { id, visit }: ID & { visit: string }) {
+    if (!/^[a-z0-9-]{36}$/i.test(visit)) throw invalid("Invalid visit.");
+    await Proposal.updateOne(
+      { ...audience(id), visits: { $ne: visit } },
+      {
+        $inc: { viewCount: 1 },
+        $push: { visits: { $each: [visit], $slice: -128 } },
+      },
+    );
+    return true;
+  },
+  async acceptProposal(_: unknown, { id }: ID) {
+    return privateView(
+      await Proposal.findOneAndUpdate(
+        { ...legacy(id), response: { $ne: "declined" } },
+        { accepted: true, response: "accepted" },
+        { returnDocument: "after" },
+      ),
+    );
+  },
+  async incrementViewCount(_: unknown, { id }: ID) {
+    return privateView(
+      await Proposal.findOneAndUpdate(
+        legacy(id),
         { $inc: { viewCount: 1 } },
-        { new: true }
-      );
-      if (!proposal) throw new GraphQLError('Proposal not found');
-      return {
-        ...proposal.toObject(),
-        id: proposal._id.toString(),
-      };
-    } catch (error) {
-      console.error('Error incrementing view count:', error);
-      throw new GraphQLError('Failed to increment view count');
-    }
-  },
-  unlockProposalSharing: async (_: any, { proposalId, orderId }: { proposalId: string; orderId: string }) => {
-    try {
-      const order = await Order.findOne({ orderId });
-      if (!order) throw new GraphQLError('Order not found');
-      if (order.paymentStatus !== 'success') throw new GraphQLError('Payment not verified');
-
-      const proposal = await Proposal.findByIdAndUpdate(
-        proposalId,
-        { shareUnlocked: true },
-        { new: true }
-      );
-      if (!proposal) throw new GraphQLError('Proposal not found');
-
-      return {
-        ...proposal.toObject(),
-        id: proposal._id.toString(),
-      };
-    } catch (error) {
-      console.error('Error unlocking proposal sharing:', error);
-      throw new GraphQLError('Failed to unlock proposal sharing');
-    }
+        { returnDocument: "after" },
+      ),
+    );
   },
 };

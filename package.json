@@ -2,19 +2,36 @@
   "name": "dynamic-site-monorepo",
   "private": true,
   "scripts": {
+    "lint": "oxlint --deny-warnings apps/api/src apps/api/test apps/web/app apps/web/components apps/web/lib tests playwright.config.ts",
     "dev:api": "pnpm --filter api dev",
     "dev:web": "pnpm --filter web dev",
     "type-check:api": "pnpm --filter api type-check",
     "type-check:web": "pnpm --filter web type-check"
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": "^22.18.0 || 24.x"
   },
   "packageManager": "pnpm@10.33.0",
-  "dependencies": {
-    "canvas-confetti": "^1.9.4"
-  },
   "devDependencies": {
-    "@types/canvas-confetti": "^1.9.0"
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.66.0",
+    "oxlint": "1.97.0",
+    "prettier": "3.10.2"
+  },
+  "pnpm": {
+    "overrides": {
+      "proxy-addr@<2.0.8": "2.0.8",
+      "sharp@<0.35.5": "0.35.6",
+      "axios@<1.20.0": "^1.20.0",
+      "form-data@4": "^4.0.6",
+      "postcss@8": "^8.5.18",
+      "nanoid@3": "^3.3.18",
+      "source-map-js@1": "^1.2.2",
+      "body-parser@1": "^1.20.9",
+      "qs@6": "^6.15.0",
+      "follow-redirects@1": "^1.16.2",
+      "mongodb@7": "^7.9.0",
+      "uuid@9": "11.1.1"
+    }
   }
 }

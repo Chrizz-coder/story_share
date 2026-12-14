@@ -26,7 +26,6 @@ export default async function PrivacyPage() {
 
   return (
     <LegalPage
-      icon="🔒"
       title="Privacy Policy"
       lastUpdated="June 07, 2026"
       toc={TOC}

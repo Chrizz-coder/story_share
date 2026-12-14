@@ -1,9 +1,9 @@
 import { makeExecutableSchema } from '@graphql-tools/schema';
 import { GraphQLScalarType, Kind } from 'graphql';
-import { typeDefs } from './typeDefs';
-import { QueryResolvers } from './resolvers/query';
-import { PaymentMutations } from './resolvers/payment';
-import { ProposalQueries, ProposalMutations } from './resolvers/proposal';
+import { typeDefs } from "./typeDefs.js";
+import { QueryResolvers } from "./resolvers/query.js";
+import { PaymentMutations } from "./resolvers/payment.js";
+import { ProposalQueries, ProposalMutations } from "./resolvers/proposal.js";
 
 const DateScalar = new GraphQLScalarType({
   name: 'Date',

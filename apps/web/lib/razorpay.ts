@@ -26,14 +26,15 @@ declare global {
 /** Dynamically loads the Razorpay checkout script */
 function loadRazorpayScript(): Promise<void> {
   return new Promise((resolve, reject) => {
-    if (typeof window === 'undefined') return reject(new Error('Not in browser'));
+    if (typeof window === "undefined")
+      return reject(new Error("Not in browser"));
     if (window.Razorpay) return resolve();
 
-    const script = document.createElement('script');
-    script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
     script.async = true;
     script.onload = () => resolve();
-    script.onerror = () => reject(new Error('Failed to load Razorpay script'));
+    script.onerror = () => reject(new Error("Failed to load Razorpay script"));
     document.body.appendChild(script);
   });
 }
@@ -42,7 +43,7 @@ function loadRazorpayScript(): Promise<void> {
 export async function openRazorpayPayment(
   razorpayOrder: RazorpayOrderData,
   onSuccess: (paymentData: PaymentData) => void,
-  onError: (error: Error) => void
+  onError: (error: Error) => void,
 ): Promise<void> {
   try {
     await loadRazorpayScript();
@@ -50,10 +51,9 @@ export async function openRazorpayPayment(
     const options = {
       key: razorpayOrder.key,
       amount: razorpayOrder.amount,
-      currency: razorpayOrder.currency || 'INR',
+      currency: razorpayOrder.currency || "INR",
       order_id: razorpayOrder.orderId,
-      name: 'StoryShare',
-      image: '/logo.png',
+      name: "StoryShare",
       description: razorpayOrder.description,
       handler: function (response: {
         razorpay_payment_id: string;
@@ -67,14 +67,14 @@ export async function openRazorpayPayment(
         });
       },
       prefill: {
-        email: razorpayOrder.email || '',
+        email: razorpayOrder.email || "",
       },
       theme: {
-        color: '#667eea',
+        color: "#763b50",
       },
       modal: {
         ondismiss: () => {
-          onError(new Error('Payment cancelled by user'));
+          onError(new Error("Payment cancelled by user"));
         },
       },
     };

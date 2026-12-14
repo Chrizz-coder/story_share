@@ -31,7 +31,6 @@ export default async function TermsPage() {
 
   return (
     <LegalPage
-      icon="📋"
       title="Terms of Use"
       lastUpdated="June 07, 2026"
       toc={TOC}

@@ -1,5 +1,5 @@
 import nodemailer from 'nodemailer';
-import { IOrder } from '../models/Order';
+import { IOrder } from "../models/Order.js";
 
 export async function sendPaymentConfirmationEmail(order: IOrder): Promise<void> {
   const host = process.env.SMTP_HOST || 'smtp.gmail.com';

@@ -1,32 +1,41 @@
-import mongoose, { Schema, Document } from 'mongoose';
+import mongoose, { Schema } from "mongoose";
 
-export interface IProposal extends Document {
-  recipientName: string;
-  senderName: string;
-  template: 'romantic' | 'marriage' | 'date' | 'birthday' | 'custom';
-  customMessage?: string;
-  theme: string;
-  music: string;
-  age?: number;
-  nickname?: string;
-  photoData?: string;
-  viewCount: number;
-  accepted: boolean;
-  shareUnlocked: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-const ProposalSchema: Schema = new Schema(
+const ProposalSchema = new Schema(
   {
+    schemaVersion: Number,
+    owner: String,
+    publicId: String,
+    question: String,
+    eventTitle: String,
+    eventTime: String,
+    venue: String,
+    response: { type: String, enum: ["accepted", "declined"] },
+    replyId: { type: String, select: false },
+    visits: [String],
+    checkout: {
+      orderId: String,
+      gateway: String,
+      paymentId: String,
+      key: String,
+    },
+    photos: [{ _id: false, src: String, caption: String }],
     recipientName: { type: String, required: true },
     senderName: { type: String, required: true },
     template: {
       type: String,
-      enum: ['romantic', 'marriage', 'date', 'birthday', 'custom'],
+      enum: [
+        "romantic",
+        "marriage",
+        "date",
+        "birthday",
+        "custom",
+        "memory",
+        "invitation",
+        "thanks",
+      ],
       required: true,
     },
-    customMessage: { type: String, default: '' },
+    customMessage: { type: String, default: "" },
     theme: { type: String, required: true },
     music: { type: String, required: true },
     age: { type: Number },
@@ -36,10 +45,14 @@ const ProposalSchema: Schema = new Schema(
     accepted: { type: Boolean, default: false },
     shareUnlocked: { type: Boolean, default: false },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-// We rely on the implicit _id for querying.
+ProposalSchema.index({ owner: 1, _id: -1 });
+for (const key of ["publicId", "checkout.orderId", "checkout.paymentId"]) {
+  ProposalSchema.index({ [key]: 1 }, { unique: true, sparse: true });
+}
 
-export const Proposal = mongoose.models.Proposal || mongoose.model<IProposal>('Proposal', ProposalSchema);
+export const Proposal =
+  mongoose.models.Proposal || mongoose.model("Proposal", ProposalSchema);
 export default Proposal;

@@ -1,76 +1,68 @@
-'use client';
+"use client";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { fields, request } from "@/lib/request";
+import { kinds, Story } from "@/lib/stories";
+import Player from "@/components/Player";
 
-import React, { useEffect } from 'react';
-import { useQuery, useMutation, gql } from '@apollo/client';
-import RomanticExperience from '@/components/RomanticExperience';
-import BirthdayExperience from '@/components/BirthdayExperience';
-
-const GET_PROPOSAL = gql`
-  query GetProposal($id: ID!) {
-    getProposal(id: $id) {
-      id
-      recipientName
-      senderName
-      template
-      customMessage
-      music
-      photoData
-      accepted
-      viewCount
-    }
-  }
-`;
-
-const INCREMENT_VIEW = gql`
-  mutation IncrementViewCount($id: ID!) {
-    incrementViewCount(id: $id) {
-      id
-      viewCount
-    }
-  }
-`;
-
-export default function ProposalPage({ params }: { params: { id: string } }) {
-  const { id } = params;
-
-  const { data, loading, error } = useQuery(GET_PROPOSAL, { variables: { id } });
-  const [incrementViewCount] = useMutation(INCREMENT_VIEW);
-
-  const proposal = data?.getProposal;
-
+import {useParams} from "next/navigation";
+export default function Recipient(){ const {id}=useParams<{id:string}>();
+  const [story, set] = useState<Story>();
+  const [error, fail] = useState(false);
+  const [attempt, retry] = useState(0);
   useEffect(() => {
-    if (proposal) {
-      incrementViewCount({ variables: { id } }).catch(() => {});
-    }
-  }, [proposal, id, incrementViewCount]);
-
-  if (loading) {
-    return (
-      <div style={{ minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#1a0010' }}>
-        <div style={{ width: 44, height: 44, borderRadius: '50%', border: '3px solid rgba(255,255,255,0.2)', borderTopColor: '#ff4d79', animation: 'spinLoad 0.8s linear infinite' }} />
-        <style>{`@keyframes spinLoad { to { transform: rotate(360deg); } }`}</style>
-      </div>
-    );
-  }
-
-  if (error || !proposal) {
-    return (
-      <div style={{ minHeight: '100dvh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#1a0010', color: 'white' }}>
-        <div style={{ textAlign: 'center' }}>
-          <div style={{ fontSize: 48, marginBottom: 16 }}>💔</div>
-          <h2 style={{ fontFamily: '"Playfair Display", serif', fontSize: 24, margin: 0 }}>Proposal Not Found</h2>
-          <p style={{ opacity: 0.7, marginTop: 8 }}>This link is invalid or the proposal may have been deleted.</p>
-          <a href="/" style={{ display: 'inline-block', marginTop: 24, color: 'white', textDecoration: 'none', background: 'rgba(255,255,255,0.15)', padding: '11px 24px', borderRadius: 50 }}>← Back Home</a>
+    let active = true;
+    set(undefined);
+    fail(false);
+    request<Story>("query($id:ID!){story(id:$id){" + fields + "}}", { id })
+      .then((result) => {
+        if (!active) return;
+        if (!kinds.includes(result.template)) throw Error();
+        set(result);
+        try {
+          const key = "visit:" + id;
+          let visit = sessionStorage.getItem(key);
+          if (!visit) {
+            visit = crypto.randomUUID();
+            sessionStorage.setItem(key, visit);
+          }
+          request(
+            "mutation($id:ID!,$visit:String!){recordView(id:$id,visit:$visit)}",
+            { id, visit },
+          ).catch(() => {});
+        } catch {
+          /* Viewing does not require tab storage. */
+        }
+      })
+      .catch(() => {
+        if (active) fail(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [id, attempt]);
+  return (
+    <main>
+      {story ? (
+        <Player key={id} story={story} mode="Gift" link={id} />
+      ) : (
+        <div className="wrap section center stack">
+          {error ? (
+            <>
+              <h1>Story unavailable</h1>
+              <p>Check your connection or ask the sender for a new link.</p>
+              <div>
+                <button className="btn" onClick={() => retry(attempt + 1)}>
+                  Try again
+                </button>
+              </div>
+              <Link href="/">Back to StoryShare</Link>
+            </>
+          ) : (
+            <p role="status">Opening your gift…</p>
+          )}
         </div>
-      </div>
-    );
-  }
-
-  if (proposal.template === 'birthday') {
-    return <BirthdayExperience proposal={proposal} />;
-  }
-
-  // Default to Romantic Experience
-  return <RomanticExperience proposal={proposal} />;
+      )}
+    </main>
+  );
 }
-

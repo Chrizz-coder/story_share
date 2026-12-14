@@ -2,6 +2,7 @@
   "name": "web",
   "version": "1.0.0",
   "private": true,
+  "engines": { "node": "24.x" },
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
@@ -10,14 +11,15 @@
   },
   "dependencies": {
     "@apollo/client": "^3.10.4",
+    "@fontsource-variable/bodoni-moda": "5.3.1",
+    "@fontsource-variable/dm-sans": "5.3.1",
     "framer-motion": "^11.2.10",
     "graphql": "^16.8.1",
     "lucide-react": "^0.390.0",
-    "next": "^14.2.4",
-    "next-auth": "^4.24.14",
+    "next": "15.5.29",
+    "next-auth": "4.24.15",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-hook-form": "^7.51.5",
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1"
   },
