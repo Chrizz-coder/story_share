@@ -20,6 +20,7 @@
 }
 .library article > img {
   width: 155px;
+  height: auto;
   border-radius: 8px;
 }
 .library article > div {

@@ -6,6 +6,7 @@ import Share from "@/components/Share";
 import { collection, Kind } from "@/lib/stories";
 import { request, statusFields } from "@/lib/request";
 import Link from "next/link";
+import Image from "next/image";
 import s from "./stories.module.css";
 
 type Row = {
@@ -99,7 +100,12 @@ export default function Stories() {
           )}
           {rows.map((row) => (
             <article key={row.id}>
-              <img src={"/art/" + row.template + ".webp"} alt="" />
+              <Image
+                src={"/art/" + row.template + ".webp"}
+                alt=""
+                width={155}
+                height={155}
+              />
               <div className="stack">
                 <div>
                   <span className="label">

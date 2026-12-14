@@ -2,6 +2,7 @@
   "name": "dynamic-site-monorepo",
   "private": true,
   "scripts": {
+    "lint": "oxlint --deny-warnings apps/api/src apps/api/test apps/web/app apps/web/components apps/web/lib tests playwright.config.ts",
     "dev:api": "pnpm --filter api dev",
     "dev:web": "pnpm --filter web dev",
     "type-check:api": "pnpm --filter api type-check",
@@ -14,6 +15,7 @@
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.66.0",
+    "oxlint": "1.97.0",
     "prettier": "3.10.2"
   },
   "pnpm": {

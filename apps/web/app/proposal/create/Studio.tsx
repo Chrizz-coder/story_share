@@ -1,5 +1,6 @@
 "use client";
 import { useSession } from "next-auth/react";
+import Image from "next/image";
 import { useState, useEffect, useRef } from "react";
 import { ArrowRight, Eye, X, Check } from "lucide-react";
 import { collection, kinds, Kind, Story } from "@/lib/stories";
@@ -247,7 +248,12 @@ export default function Studio({
                     });
                 }}
               >
-                <img src={"/art/" + k + ".webp"} alt="" />
+                <Image
+                  src={"/art/" + k + ".webp"}
+                  alt=""
+                  width={128}
+                  height={128}
+                />
                 <span>
                   <small>{collection[k].kind}</small>
                   {collection[k].name}

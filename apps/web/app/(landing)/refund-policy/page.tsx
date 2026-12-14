@@ -22,7 +22,6 @@ export default async function RefundPage() {
 
   return (
     <LegalPage
-      icon="💳"
       title="Refund & Cancellation Policy"
       lastUpdated="June 07, 2026"
       toc={TOC}

@@ -89,6 +89,7 @@
 }
 .choice img {
   width: 24%;
+  height: auto;
   object-fit: cover;
   align-self: stretch;
   aspect-ratio: 1;

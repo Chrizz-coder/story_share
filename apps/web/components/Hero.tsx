@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { ArrowRight, ArrowLeft, Play } from "lucide-react";
 import Link from "next/link";
+import Image from "next/image";
 import { kinds, collection } from "@/lib/stories";
 import s from "./Hero.module.css";
 export default function Hero() {
@@ -40,8 +41,10 @@ export default function Hero() {
             href={demo}
             aria-label={"Play " + collection[current].name}
           >
-            <img
-              fetchPriority="high"
+            <Image
+              priority
+              fill
+              sizes="(max-width: 760px) 120vw, (max-width: 1440px) 65vw, 910px"
               src={"/art/" + current + ".webp"}
               alt=""
             />

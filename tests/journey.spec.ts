@@ -3,13 +3,22 @@ import { kinds, collection } from "../apps/web/lib/stories";
 const button = (p: Page, name: string) =>
   p.getByRole("button", { name, exact: true });
 const snap = async (p: Page, name: string) => {
-  if (process.env.EVIDENCE)
+  if (process.env.EVIDENCE) {
+    await p.evaluate(async () => {
+      await document.fonts.ready;
+      for (const image of Array.from(document.images)) {
+        const rect = image.getBoundingClientRect();
+        if (rect.width && rect.top < innerHeight && rect.bottom > 0)
+          await image.decode();
+      }
+    });
     await p.screenshot({
       path:
         "docs/evidence/after/" + name + "-" + p.viewportSize()!.width + ".jpg",
       quality: 82,
       animations: "disabled",
     });
+  }
 };
 test.use({ reducedMotion: "reduce" });
 for (const kind of kinds) {
@@ -78,8 +87,11 @@ for (const kind of kinds) {
     await press("Start local test session");
     await press("Save draft and continue");
     await expect(button(p, "Publish for ₹29")).toBeVisible();
+    if (kind === "romantic" || birthday) await snap(p, "checkout");
     await press("Publish for ₹29");
     await press("Cancel payment");
+    await expect(p.getByRole("status")).toContainText("Payment cancelled");
+    if (kind === "romantic" || birthday) await snap(p, "retry");
     await press("Check payment and retry");
     await press("Simulate success");
     const field = p.getByLabel("Recipient link");
@@ -122,6 +134,10 @@ for (const kind of kinds) {
     await recipient.close();
     await p.goto("/stories");
     await expect(p.locator("article")).toContainText("1 open");
+    const cover = p.locator("article > img");
+    await expect(cover).toBeVisible();
+    const size = await cover.boundingBox();
+    expect(Math.abs(size!.height - size!.width)).toBeLessThan(1);
     if (kind === "romantic")
       await expect(p.locator("article")).toContainText("declined");
     if (kind === "invitation")

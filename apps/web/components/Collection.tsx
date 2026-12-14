@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowUpRight, Play } from "lucide-react";
 import { collection, kinds } from "@/lib/stories";
 import s from "./Collection.module.css";
@@ -20,7 +21,16 @@ export default function Collection({ gallery = false }: { gallery?: boolean }) {
                 href={"/demo/" + key}
                 aria-label={"Play " + item.name}
               >
-                <img src={"/art/" + key + ".webp"} alt="" loading="lazy" />
+                <Image
+                  src={"/art/" + key + ".webp"}
+                  alt=""
+                  fill
+                  sizes={
+                    i < 2
+                      ? "(max-width: 800px) 90vw, (max-width: 1440px) 45vw, 615px"
+                      : "(max-width: 800px) 90vw, (max-width: 1049px) 45vw, 400px"
+                  }
+                />
                 <span>
                   <Play size={17} fill="currentColor" />
                 </span>

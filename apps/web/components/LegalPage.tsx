@@ -10,7 +10,6 @@ interface TocEntry {
 }
 
 interface LegalPageProps {
-  icon: string;
   title: string;
   lastUpdated: string;
   toc: TocEntry[];
@@ -18,7 +17,6 @@ interface LegalPageProps {
 }
 
 export default function LegalPage({
-  icon,
   title,
   lastUpdated,
   toc,
@@ -73,7 +71,7 @@ export default function LegalPage({
               remarkPlugins={[remarkGfm]}
               components={{
                 // Add id anchors to h2 elements so TOC links work
-                h2: ({ children, node, ...props }) => {
+                h2: ({ children, node: _node, ...props }) => {
                   const text = String(children);
                   const id = text
                     .toLowerCase()
