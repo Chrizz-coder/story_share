@@ -10,6 +10,7 @@ const ProposalSchema = new Schema(
     eventTime: String,
     venue: String,
     response: { type: String, enum: ["accepted", "declined"] },
+    replyId: { type: String, select: false },
     visits: [String],
     checkout: {
       orderId: String,

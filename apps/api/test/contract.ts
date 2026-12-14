@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test, before, after } from "node:test";
-import { randomUUID, createHmac } from "node:crypto";
+import { randomUUID, randomBytes, createHmac } from "node:crypto";
 import mongoose from "mongoose";
 import Razorpay from "razorpay";
 import { graphql } from "graphql";
@@ -99,7 +99,12 @@ test("owner, public and payment boundaries", async () => {
   const view = `mutation{recordView(id:"${secret}",visit:"${randomUUID()}")}`;
   await Promise.all([query(view), query(view)]);
   assert.equal((await Proposal.findById(id)).viewCount, 1);
-  await query(`mutation{respond(id:"${secret}",yes:true)}`, {}, "", true);
+  await query(
+    `mutation{respond(id:"${secret}",yes:true,replyId:"${randomBytes(16).toString("hex")}")}`,
+    {},
+    "",
+    true,
+  );
 });
 test("rejects unsigned identity, invalid uploads and fields", async () => {
   process.env.STORY_PROXY_SECRET = randomUUID();
@@ -221,10 +226,21 @@ test("checkout races, one response per link, no editing after checkout", async (
   const published = await Promise.all([query(proof), query(proof)]);
   const token = published[0].verifyPayment.publicId;
   assert.equal(published[1].verifyPayment.publicId, token);
-  const no = 'mutation{respond(id:"' + token + '",yes:false)}';
+  const replyId = randomBytes(16).toString("hex");
+  const no = `mutation{respond(id:"${token}",yes:false,replyId:"${replyId}")}`;
+  await query(no.replace(replyId, "invalid"), {}, "", true);
   await query(no, {}, "");
   await query(no, {}, "");
   await query(no.replace("false", "true"), {}, "", true);
+  const other = no.replace(replyId, randomBytes(16).toString("hex"));
+  for (const source of [other, other.replace("false", "true")]) {
+    const result = await graphql({ schema, source, contextValue: {} });
+    assert.equal(
+      result.errors?.[0].message,
+      "This link already has an answer or is unavailable.",
+    );
+  }
+  assert.equal((await Proposal.findById(id)).replyId, undefined);
   assert.equal((await Proposal.findById(id)).response, "declined");
 });
 test("proxy proof is tied to the body and expires", async () => {

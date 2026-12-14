@@ -107,7 +107,11 @@ export const ProposalMutations = {
       throw unavailable();
     return true;
   },
-  async respond(_: unknown, { id, yes }: ID & { yes: boolean }) {
+  async respond(
+    _: unknown,
+    { id, yes, replyId }: ID & { yes: boolean; replyId: string },
+  ) {
+    if (!/^[a-f0-9]{32}$/.test(replyId)) throw invalid("Invalid reply.");
     const filter = {
       ...audience(id),
       template: {
@@ -121,11 +125,13 @@ export const ProposalMutations = {
     const response = yes ? "accepted" : "declined";
     const updated = await Proposal.updateOne(
       { ...filter, response: null, accepted: { $ne: true } },
-      { $set: { response, accepted: yes } },
+      { $set: { response, accepted: yes, replyId } },
     );
+    // A different link holder must get the same result for either guess.
+    // Only the original submission can confirm a retry after a lost response.
     if (
       !updated.matchedCount &&
-      !(await Proposal.exists({ ...filter, response }))
+      !(await Proposal.exists({ ...filter, response, replyId }))
     )
       throw invalid("This link already has an answer or is unavailable.");
     return true;

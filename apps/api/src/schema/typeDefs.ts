@@ -58,7 +58,7 @@ export const typeDefs = `
    deleteDraft(id:ID!):Boolean!
    createOrder(id:ID!):Checkout!
    verifyPayment(id:ID!, orderId:String!, paymentId:String!, signature:String!):Proposal!
-   respond(id:ID!, yes:Boolean!):Boolean!
+   respond(id:ID!, yes:Boolean!, replyId:ID!):Boolean!
    recordView(id:ID!, visit:String!):Boolean!
    acceptProposal(id:ID!):Proposal!
    incrementViewCount(id:ID!):Proposal!

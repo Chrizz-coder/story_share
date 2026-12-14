@@ -127,7 +127,24 @@ for (const kind of kinds) {
     await snap(recipient, kind + "-letter");
     await button(recipient, "Continue").click();
     if (kind === "invitation") await button(recipient, "Yes").click();
-    if (kind === "romantic") await button(recipient, "No").click();
+    if (kind === "romantic") {
+      // Deliver the decline to the API, then lose its acknowledgement once.
+      await recipient.route(
+        "**/api/graphql",
+        async (route) => {
+          const response = await route.fetch();
+          expect(await response.json()).toEqual({ data: { respond: true } });
+          await route.abort("failed");
+        },
+        { times: 1 },
+      );
+      await button(recipient, "No").click();
+      await expect(
+        recipient.getByRole("main").getByRole("alert"),
+      ).toContainText("Could not save your answer");
+      await button(recipient, "No").click();
+      await expect(recipient.getByText("Answer sent · No")).toBeVisible();
+    }
     await button(recipient, "Replay").click();
     await recipient.reload();
     await expect(button(recipient, collection[kind].action)).toBeVisible();

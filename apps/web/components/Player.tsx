@@ -39,6 +39,7 @@ export default function Player({ story, mode, link }: Props) {
   const [error, setError] = useState("");
   const reduce = useReducedMotion();
   const content = useRef<HTMLDivElement>(null);
+  const replyId = useRef<string>();
   const current = chapters[step] || "end";
   function next() {
     setStep((n) => n + 1);
@@ -58,11 +59,16 @@ export default function Player({ story, mode, link }: Props) {
     setBusy(true);
     setError("");
     try {
-      if (link && mode === "Gift")
+      if (link && mode === "Gift") {
+        replyId.current ??= Array.from(
+          crypto.getRandomValues(new Uint8Array(16)),
+          (byte) => byte.toString(16).padStart(2, "0"),
+        ).join("");
         await request(
-          "mutation($id:ID!,$yes:Boolean!){respond(id:$id,yes:$yes)}",
-          { id: link, yes },
+          "mutation($id:ID!,$yes:Boolean!,$replyId:ID!){respond(id:$id,yes:$yes,replyId:$replyId)}",
+          { id: link, yes, replyId: replyId.current },
         );
+      }
       answered(yes ? "Yes" : "No");
       next();
     } catch {
