@@ -4,7 +4,7 @@ Use the existing Vercel project and Render web service. No new database, account
 
 ## What changed from main
 
-Compared with `origin/main` at `9fc9816`, the workspace roots, install/build/start commands, MongoDB URI, Google provider, NextAuth JWT sessions, OAuth callback and Razorpay variable names remain compatible. No variable was renamed. Node 24.x is the common deployment target for Next.js 15 and Apollo Server 6. The latter needs at least Node 22.18. Use pnpm 10.33.0 from the root packageManager field.
+Compared with `origin/main` at `9fc9816`, the workspace roots, Vercel commands, API start command, MongoDB URI, Google provider, NextAuth JWT sessions, OAuth callback and Razorpay variable names remain compatible. No variable was renamed. Node 24.x is the common deployment target for Next.js 15 and Apollo Server 6. The latter needs at least Node 22.18. Use pnpm 10.33.0 from the root packageManager field.
 
 The only new hosted application variable is **STORY_PROXY_SECRET**. A read-only check of Render service `story_share_api` found this name and all ten original backend names already present. The dashboard exposes key names to this check, not values. Vercel values and the Google console were not inspected. The repository blueprint now declares the shared secret. Do not create a second service from the blueprint.
 
@@ -35,7 +35,13 @@ The browser posts to `/api/graphql`. Next.js reads the NextAuth JWT and signs it
 
 ## Render GraphQL API
 
-1. Use the existing **story_share_api** native Node service. Keep Root Directory `apps/api`, build `corepack enable && pnpm install --frozen-lockfile && pnpm build` and start `node dist/index.js`. The native build reads the workspace files in the repository root. The root and API `.node-version` files select Node 24. If a dashboard NODE_VERSION override exists, remove it or align it with 24.x. No new override is needed.
+1. Use the existing **story_share_api** native Node service. Keep Root Directory `apps/api` and Start Command `node dist/index.js`. Under **Settings → Build & Deploy**, verify that **Build Command** matches `render.yaml`. If the service is managed manually, set it to
+
+   ```sh
+   corepack pnpm install --frozen-lockfile && corepack pnpm build
+   ```
+
+   Calling pnpm through Corepack uses the workspace's pinned version without trying to replace `/usr/bin/pnpm` on Render's read-only filesystem. The root and API `.node-version` files select Node 24. If a dashboard NODE_VERSION override exists, remove it or align it with 24.x. No new override is needed.
 2. Verify **Environment**. The process listens on `0.0.0.0` and the supplied port after MongoDB connects. Use `/health` to check startup. The existing default TCP health check can stay.
 
 | Variable | Requirement and value |
