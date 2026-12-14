@@ -1,5 +1,5 @@
 # Testing and release gates
-Use current pnpm 10.33.0 and existing startup scripts; confirm root/workspace scripts. Baseline onboarding report is not a complete test run. Add Playwright as a dev dependency in appropriate workspace, install browsers in setup/CI, use local test DB, mock gateway/email, isolated fixtures and a deterministic seed/cleanup. Add a real lint script if missing; don't say lint passed until executed.
+Use pnpm 10.33.0 with an isolated local database and simulated payments. The table lists release goals. See [verification commands](#executable-verification-on-this-branch) and [recorded local results](REVIEW.md#local-verification) for the scope of this candidate.
 
 | ID | Test | Expected |
 |---|---|---|
@@ -29,3 +29,29 @@ On PR: frozen lockfile install; type checks, lint once configured, builds, unit/
 Capture actual before/after 1440x900 and 390x844 home, studio, two recipient chapters, checkout states; test 768 and 320. Use synthetic data. Store small approved baseline snapshots in test folder; CI artifact for large screenshots, videos, traces. Do not commit personal data. Include screenshot links/paths only if they actually exist. Browser availability is a prerequisite; install permitted browsers or mark blocked. Release blocker: critical security, failed core flows, missing entitlement checks, inaccessible decline, broken legacy links, or payment verification not completed in test mode. Live payment/email still need owner-controlled go-live validation.
 
 Use CHROMIUM_PATH=/usr/bin/chromium pnpm exec playwright test with isolated local services. Omit CHROMIUM_PATH for Playwright-managed Chromium.
+
+## Executable verification on this branch
+
+Start local MongoDB, install the frozen lockfile and run the following from the root. Run the web build before starting the dev server, or build a clean copy so the two processes do not write the same .next directory.
+
+```sh
+pnpm lint
+pnpm --filter web type-check
+pnpm --filter api type-check
+pnpm --filter web build
+pnpm --filter api build
+pnpm --filter api test
+pnpm audit --prod
+pnpm exec playwright install chromium
+bash tests/local.sh
+```
+
+In a second terminal run `pnpm exec playwright test`. With system Chromium use `CHROMIUM_PATH=/usr/bin/chromium pnpm exec playwright test`. Add `EVIDENCE=1` to regenerate review JPEGs in docs/evidence/after, then inspect before staging. The smoke check hits the frontend GraphQL proxy. The journey suite uses a fresh test account, synthetic uploads and simulated payment for each template. The viewport suite checks overflow, rendering and console errors, with axe WCAG A/AA tags on 390px routes. It reports development paint timings only. Browser journeys leave synthetic publications in the isolated local database. API contract tests create and drop only a random storyshare_test_ database on loopback.
+
+The pull request workflow installs a disposable Mongo service and runs Oxlint, types, builds, API tests and Chromium. The root lint script applies Oxlint's default checks with zero warnings allowed to the application, API, test and Playwright sources. Cross-browser sign-off, field performance and real provider behavior still require independent verification.
+
+The separate legacy browser check inserts a single synthetic paid birthday into the helper database, follows the original URL, checks the candle and recipient copy, verifies the paid and accepted flags and deletes that exact fixture. The visual test compares 390px demo openings against independently inspected JPEGs in tests/visual. It checks the mean absolute channel difference on downsampled RGB (under 4 out of 255). This catches large composition and asset regressions, and is less sensitive to minor font changes. Update baseline files only after image review. No email or external payment API is needed for these tests.
+
+The offline payment adapter test replaces the Razorpay SDK's order and payment resources in the test process. It verifies that an authorized payment and an incorrect capture cannot publish. A matching capture recovers a lost callback and a delayed signed callback returns the existing link. Hosted checkout, webhook reconciliation and refund handling require a separate provider rehearsal before launch.
+
+The letter journey sends a decline, verifies the API accepted it and drops the acknowledgement before it reaches the player. On retry, the same player must show the saved decline. The API suite also verifies that changing the choice fails and that a second visitor receives identical errors for either choice on a previously answered link.

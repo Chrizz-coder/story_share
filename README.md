@@ -1,82 +1,44 @@
-# StoryShare
+# StoryShare · Moments in Motion
 
-![StoryShare Live Demo 1](assets/image1.png)
-![StoryShare Live Demo 2](assets/image2.png)
+Create an interactive gift from a message, music and photos. Recipients open a link without an account. This branch is a review candidate. Checkout accepts isolated simulations or Razorpay test keys only.
 
-## Live Demo
-Check out the live platform here: **[https://story-share.app/](https://story-share.app/)**
+| Experience | Interaction |
+| --- | --- |
+| The Sealed Letter | Break a wax seal, read a letter and optionally answer a question |
+| The Midnight Wish | Unwrap a gift and blow out a candle by tapping it |
+| Our Little Universe | Step through one to six captioned photos or start autoplay |
+| An Invitation | Open a ticket with venue-local time and reply yes or no |
+| A Quiet Thank You | Unfold a note of appreciation |
 
-## About StoryShare
-StoryShare is a high-fidelity, interactive, and viral-ready digital greeting experience platform. It enables users to create, customize, and share magical moments—from beautifully animated birthday templates to highly immersive, interactive romantic proposals.
+## Local review
 
-## Key Features
+Use Node 22.18+ or Node 24, pnpm 10.33.0, OpenSSL and a **local disposable** MongoDB on 127.0.0.1 port 27017. Start with a clean test environment without provider credentials. From the repository root run
 
-- **Premium Payment Integration**: Fully integrated with **Razorpay** to securely process payments for unlocking premium templates and experiences.
-- **Interactive Proposal Creator & Viewer**: Features an engaging creation flow, thematic particle engines, and global audio context for a seamless soundtrack integration.
-- **Premium Birthday Experiences**: A multi-stage interactive viewer experience (Intro, Magical Gift Opening, Card Reveal) heavily enriched with Framer Motion animations.
-- **Real-Time Features**: GraphQL API supporting fast, dynamic data fetching and subscriptions.
-- **Secure Authentication**: User authentication and session management powered by Next-Auth.
-- **Mobile-First Design**: Responsive UI that looks and feels native on all devices with high-fidelity micro-interactions and a glassmorphism aesthetic.
-
-## Project Structure
-
-This project is set up as a monorepo using `pnpm` workspaces, dividing the architecture into distinct, scalable applications:
-
-```text
-dynamic-site/
-├── apps/
-│   ├── web/        # Next.js frontend application (React, Apollo Client, Framer Motion)
-│   └── api/        # Node.js backend API (Express, Apollo Server GraphQL, MongoDB)
-└── package.json    # Monorepo root workspace configuration
+```sh
+pnpm install --frozen-lockfile
+bash tests/local.sh
 ```
 
-- **`apps/web`**: Contains the Next.js frontend. It is responsible for the user interface, client-side routing, rich animations, and interacting with the GraphQL API.
-- **`apps/api`**: Contains the Node.js backend. It handles business logic, database models (Mongoose), GraphQL schema and resolvers, and third-party integrations like Razorpay for payments and Nodemailer.
+The helper starts the original dev scripts, generates ephemeral server secrets and connects only to storyshare_v2_test. Visit http://127.0.0.1:3000 and choose **Create a story**. At review, choose **Start local test session**, save, start checkout and simulate the outcome. A new test identity is created each time you sign in. Signing out or restarting the helper ends access to that temporary account. Local test publications persist in the test database. Only use synthetic names and photos.
 
-## How to Setup
+- Explore `/experiences` and `/demo/romantic`, `/demo/birthday`, `/demo/memory`, `/demo/invitation` or `/demo/thanks`.
+- The editor is at `/proposal/create`. `/create` redirects there. Save a complete draft at review. Starting checkout freezes it. Check payment again through `/stories` after an interruption.
+- `/p/[id]` and the old `/proposal/[id]` redirect support existing recipient links. Share only with intended recipients. Whoever holds a new link can open it and submit the first answer where enabled.
 
-### Prerequisites
-- [Node.js](https://nodejs.org/) (>= 22.0.0)
-- [pnpm](https://pnpm.io/) package manager (v10.33.0 or later)
-- MongoDB instance (Atlas or local)
-- Razorpay account (for payment integrations)
+## Separate development services
 
-### Installation
+The original commands are `pnpm run dev:api` (Express, Apollo and MongoDB on port 4000) and `pnpm run dev:web` (Next.js on 3000). Configure only isolated test services. Do not set STORY_SANDBOX outside the disposable local helper.
 
-1. **Clone the repository:**
-   ```bash
-   git clone <your-repository-url>
-   cd dynamic-site-monorepo
-   ```
+| Scope | Variables |
+| --- | --- |
+| Both servers | Same private STORY_PROXY_SECRET, at least 32 random bytes. Keep it separate from the NextAuth secret. |
+| Web server | NEXTAUTH_URL, NEXTAUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, API_URL pointing to the API's /graphql endpoint |
+| API server | MONGO_URI for an isolated MongoDB database, FRONTEND_URL, optional PORT and test-only RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET |
 
-2. **Install dependencies:**
-   From the root of the project, run:
-   ```bash
-   pnpm install
-   ```
+Never expose secrets as NEXT_PUBLIC variables. Use HTTPS beyond loopback. The server derives the ₹29 INR price. There is no email delivery from this checkout. The local helper needs no external account.
 
-### Environment Variables
-You will need to set up environment variables for both the `web` and `api` applications.
-Create a `.env` file in `apps/api/` and `apps/web/` respectively, using the required configuration for MongoDB, Razorpay, and Next-Auth.
+## Verification and handoff
 
-### Running the Application Locally
+[Testing commands](docs/TEST_PLAN.md) · [Progress](docs/PROGRESS_LOG.md) · [Architecture and rollback](docs/ARCHITECTURE.md) · [Screenshots](docs/evidence) · [Release review](docs/REVIEW.md)
 
-The project uses pnpm workspaces and provides root-level scripts to easily start the development servers.
-
-1. **Start the API (Backend):**
-   ```bash
-   pnpm run dev:api
-   ```
-   This runs the Express and Apollo GraphQL server.
-
-2. **Start the Web (Frontend):**
-   In a separate terminal, run:
-   ```bash
-   pnpm run dev:web
-   ```
-   This runs the Next.js development server.
-
-Visit `http://localhost:3000` in your browser to view the application.
-
-## License
-MIT
+Review only on the integration branch. Production, changes to legacy entitlements and policy decisions require owner approval.

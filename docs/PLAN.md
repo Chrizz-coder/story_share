@@ -1,5 +1,5 @@
 # Milestones and release sequence
-Status: M0–M7 local core checkpoint reached. See PROGRESS_LOG for checkpoint results; owner selected cinematic / expanded scope. Work serially on one integration branch `redesign/storyshare-v2` with short milestone branches or a single cumulative draft PR if supported. Always start from latest integration HEAD. Do not start parallel tasks that edit the same files. Each phase needs evidence and a log entry.
+M0–M10 have a local review candidate on the integration branch. The table records the original plan. See the review checkpoint below for completed work and pending owner decisions.
 
 | ID | Scope | Acceptance / checkpoint |
 |---|---|---|
@@ -20,3 +20,13 @@ Status: M0–M7 local core checkpoint reached. See PROGRESS_LOG for checkpoint r
 
 ## Scope control
 New feature ideas go to backlog, not current milestone. Block on missing credentials, irreversible change, incompatible legacy entitlement, or unresolved data policy; continue independent safe UI work if possible. Never bypass tests or weaken authentication for convenience. Core first, expanded second.
+
+## Review checkpoint
+
+| Work | Local implementation | Owner gate |
+| --- | --- | --- |
+| M0–M1 | Baseline, test harness, owner-scoped drafts, order binding and compatibility adapter | Confirm legacy policy and provider reconciliation |
+| M2–M6 | Brand, discovery, studio, player, dashboard and secondary pages | Review visual evidence and legal consistency |
+| M7 | Core simulated publication checkpoint at bfcac90, dependency follow-up f437c6e | Review Google and test gateway credentials in an isolated environment |
+| M8–M9 | Film at 029dc34, invitation and gratitude at 4de14d5 | Review media and event handling |
+| M10 | See REVIEW.md and PROGRESS_LOG.md for executed evidence | Merge and production remain separate approvals |
