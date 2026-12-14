@@ -277,82 +277,98 @@ test("proxy proof is tied to the body and expires", async () => {
   );
 });
 
-test("provider adapter checks capture and recovers a lost checkout callback offline", async (t) => {
-  // Replace the SDK resources before constructing a client. No provider calls.
-  const secret = randomUUID();
+test("misconfigured sandbox cannot create orders in production", async (t) => {
   const original = process.env;
   t.after(() => {
     process.env = original;
   });
-  process.env = {
-    ...original,
-    STORY_SANDBOX: "0",
-    RAZORPAY_KEY_ID: "rzp_test_" + randomUUID(),
-    RAZORPAY_KEY_SECRET: secret,
-  };
-  const orderId = "order_" + randomUUID();
-  const paymentId = "pay_" + randomUUID();
+  process.env = { ...original, NODE_ENV: "production", STORY_SANDBOX: "1" };
   const {
     saveStory: { id },
   } = await query(create, { input });
-  let creates = 0;
-  const payment = {
-    id: paymentId,
-    order_id: orderId,
-    status: "authorized",
-    captured: false,
-    amount: 2900,
-    currency: "INR",
-  };
-  const sdk = Razorpay.prototype as unknown as { addResources(): void };
-  t.mock.method(sdk, "addResources", function (this: object) {
-    Object.assign(this, {
-      orders: {
-        async create(data: unknown) {
-          assert.deepEqual(data, {
-            amount: 2900,
-            currency: "INR",
-            receipt: id,
-            notes: { story: id },
-          });
-          creates++;
-          return { id: orderId };
-        },
-        async fetchPayments(order: string) {
-          assert.equal(order, orderId);
-          return { items: [payment] };
-        },
-      },
-      payments: {
-        async fetch(ref: string) {
-          assert.equal(ref, paymentId);
-          return payment;
-        },
-      },
-    });
-  });
-  const check = 'mutation{createOrder(id:"' + id + '"){orderId published}}';
-  await query(check, {}, "alice", true);
-  assert.equal((await Proposal.findById(id)).shareUnlocked, false);
-  const signature = createHmac("sha256", secret)
-    .update(orderId + "|" + paymentId)
-    .digest("hex");
-  const verify = `mutation{verifyPayment(id:"${id}",orderId:"${orderId}",paymentId:"${paymentId}",signature:"${signature}"){publicId}}`;
-  await query(verify, {}, "alice", true);
-  payment.status = "captured";
-  payment.captured = true;
-  payment.amount = 1;
-  await query(check, {}, "alice", true);
-  await query(verify, {}, "alice", true);
-  assert.equal((await Proposal.findById(id)).shareUnlocked, false);
-  payment.amount = 2900;
-  // The owner can recover without a callback. A late callback is idempotent.
-  assert.equal((await query(check)).createOrder.published, true);
-  const published = await Proposal.findById(id);
-  assert.equal(published.checkout.paymentId, paymentId);
-  assert.equal(
-    (await query(verify)).verifyPayment.publicId,
-    published.publicId,
-  );
-  assert.equal(creates, 1);
+  await query(`mutation{createOrder(id:"${id}"){orderId}}`, {}, "alice", true);
+  assert.equal((await Proposal.findById(id)).checkout?.orderId, undefined);
 });
+
+for (const mode of ["test", "live"]) {
+  test(`mocked Razorpay ${mode} key checks capture and recovers a lost callback offline`, async (t) => {
+    // Replace the SDK resources before constructing a client. No provider calls.
+    const secret = randomUUID();
+    const original = process.env;
+    t.after(() => {
+      process.env = original;
+    });
+    process.env = {
+      ...original,
+      STORY_SANDBOX: "0",
+      NODE_ENV: "production",
+      RAZORPAY_KEY_ID: `rzp_${mode}_` + randomUUID(),
+      RAZORPAY_KEY_SECRET: secret,
+    };
+    const orderId = "order_" + randomUUID();
+    const paymentId = "pay_" + randomUUID();
+    const {
+      saveStory: { id },
+    } = await query(create, { input });
+    let creates = 0;
+    const payment = {
+      id: paymentId,
+      order_id: orderId,
+      status: "authorized",
+      captured: false,
+      amount: 2900,
+      currency: "INR",
+    };
+    const sdk = Razorpay.prototype as unknown as { addResources(): void };
+    t.mock.method(sdk, "addResources", function (this: object) {
+      Object.assign(this, {
+        orders: {
+          async create(data: unknown) {
+            assert.deepEqual(data, {
+              amount: 2900,
+              currency: "INR",
+              receipt: id,
+              notes: { story: id },
+            });
+            creates++;
+            return { id: orderId };
+          },
+          async fetchPayments(order: string) {
+            assert.equal(order, orderId);
+            return { items: [payment] };
+          },
+        },
+        payments: {
+          async fetch(ref: string) {
+            assert.equal(ref, paymentId);
+            return payment;
+          },
+        },
+      });
+    });
+    const check = 'mutation{createOrder(id:"' + id + '"){orderId published}}';
+    await query(check, {}, "alice", true);
+    assert.equal((await Proposal.findById(id)).shareUnlocked, false);
+    const signature = createHmac("sha256", secret)
+      .update(orderId + "|" + paymentId)
+      .digest("hex");
+    const verify = `mutation{verifyPayment(id:"${id}",orderId:"${orderId}",paymentId:"${paymentId}",signature:"${signature}"){publicId}}`;
+    await query(verify, {}, "alice", true);
+    payment.status = "captured";
+    payment.captured = true;
+    payment.amount = 1;
+    await query(check, {}, "alice", true);
+    await query(verify, {}, "alice", true);
+    assert.equal((await Proposal.findById(id)).shareUnlocked, false);
+    payment.amount = 2900;
+    // The owner can recover without a callback. A late callback is idempotent.
+    assert.equal((await query(check)).createOrder.published, true);
+    const published = await Proposal.findById(id);
+    assert.equal(published.checkout.paymentId, paymentId);
+    assert.equal(
+      (await query(verify)).verifyPayment.publicId,
+      published.publicId,
+    );
+    assert.equal(creates, 1);
+  });
+}

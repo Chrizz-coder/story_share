@@ -8,28 +8,15 @@
    ───────────────────────────────────────────────────────────────────── */
 import { ApolloClient, InMemoryCache, HttpLink } from "@apollo/client";
 
-/**
- * Resolve the GraphQL endpoint.
- *
- * Priority:
- *   1. NEXT_PUBLIC_API_URL  (explicitly set by the developer / Vercel env)
- *   2. /api/graphql         (Next.js proxy route — eliminates CORS entirely)
- *
- * The proxy route is always correct in both dev and production because it is
- * relative to the current origin. Use it as the fallback so the app works
- * out-of-the-box without any env vars.
- */
+// The browser uses the signed, same-origin Next.js proxy. Direct server
+// requests can only read public data without a signed owner identity.
 function getApiUri(): string {
-  // On the browser, always use the relative proxy route.
-  // We do NOT use NEXT_PUBLIC_API_URL here to prevent 405 routing errors.
-  if (typeof window !== "undefined") {
-    return "/api/graphql";
-  }
-
-  // On the server (SSR), we need an absolute URL to the backend.
-  // Use the server-only API_URL.
-  const ssrUri = process.env.API_URL || "http://localhost:4000/graphql";
-  return ssrUri;
+  if (typeof window !== "undefined") return "/api/graphql";
+  return (
+    process.env.API_URL ||
+    process.env.NEXT_PUBLIC_API_URL ||
+    "http://127.0.0.1:4000/graphql"
+  );
 }
 
 function makeClient() {

@@ -1,6 +1,6 @@
 # StoryShare · Moments in Motion
 
-Create an interactive gift from a message, music and photos. Recipients open a link without an account. This branch is a review candidate. Checkout accepts isolated simulations or Razorpay test keys only.
+Create an interactive gift from a message, music and photos. Recipients open a link without an account. This is a personal prototype. See [deployment and environment configuration](docs/DEPLOYMENT.md) for Vercel, Render and Razorpay. Use simulations or test credentials for development.
 
 | Experience | Interaction |
 | --- | --- |
@@ -12,7 +12,7 @@ Create an interactive gift from a message, music and photos. Recipients open a l
 
 ## Local review
 
-Use Node 22.18+ or Node 24, pnpm 10.33.0, OpenSSL and a **local disposable** MongoDB on 127.0.0.1 port 27017. Start with a clean test environment without provider credentials. From the repository root run
+Use Node 24, pnpm 10.33.0, OpenSSL and a **local disposable** MongoDB on 127.0.0.1 port 27017. Start with a clean test environment without provider credentials. From the repository root run
 
 ```sh
 pnpm install --frozen-lockfile
@@ -41,4 +41,4 @@ Never expose secrets as NEXT_PUBLIC variables. Use HTTPS beyond loopback. The se
 
 [Testing commands](docs/TEST_PLAN.md) · [Progress](docs/PROGRESS_LOG.md) · [Architecture and rollback](docs/ARCHITECTURE.md) · [Screenshots](docs/evidence) · [Release review](docs/REVIEW.md)
 
-Review only on the integration branch. Production, changes to legacy entitlements and policy decisions require owner approval.
+Work on `redesign/storyshare-v2`. Merge and production deployment require separate owner approval.

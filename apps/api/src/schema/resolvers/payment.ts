@@ -23,19 +23,21 @@ type Receipt = {
 };
 
 function gateway() {
-  if (
-    process.env.STORY_SANDBOX === "1" &&
-    process.env.NODE_ENV === "development" &&
-    /^mongodb:\/\/127\.0\.0\.1:27017\/storyshare_v2_(test|dev)$/.test(
-      process.env.MONGO_URI || "",
+  if (process.env.STORY_SANDBOX === "1") {
+    // A misconfigured simulation must never fall through to a real order.
+    if (
+      process.env.NODE_ENV !== "development" ||
+      !/^mongodb:\/\/127\.0\.0\.1:27017\/storyshare_v2_(test|dev)$/.test(
+        process.env.MONGO_URI || "",
+      )
     )
-  ) {
+      throw invalid("Local checkout is unavailable.");
     return { key: "sandbox", client: null };
   }
   const key = process.env.RAZORPAY_KEY_ID,
     secret = process.env.RAZORPAY_KEY_SECRET;
-  if (!key?.startsWith("rzp_test_") || !secret)
-    throw invalid("Test checkout is unavailable. Your draft is saved.");
+  if (!key || !/^rzp_(test|live)_\S+$/.test(key) || !secret?.trim())
+    throw invalid("Checkout is unavailable. Your draft is saved.");
   return { key, client: new Razorpay({ key_id: key, key_secret: secret }) };
 }
 export function checkSignature(receipt: Receipt, secret: string) {

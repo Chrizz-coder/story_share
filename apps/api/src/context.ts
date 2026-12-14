@@ -6,7 +6,10 @@ export interface Context {
   owner?: string;
 }
 export function owner(ctx: Context) {
-  if (!ctx.owner) throw new GraphQLError("Sign in to manage your stories.");
+  if (!ctx.owner)
+    throw new GraphQLError("Sign in to manage your stories.", {
+      extensions: { code: "UNAUTHENTICATED" },
+    });
   return ctx.owner;
 }
 

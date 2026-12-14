@@ -10,9 +10,9 @@ export async function connectDB() {
   try {
     await mongoose.connect(uri);
     console.log('💚 Connected to MongoDB successfully.');
-  } catch (error: any) {
-    console.error('❌ Failed to connect to MongoDB:', error.message);
-    console.error('   URI hint:', uri.replace(/:\/\/[^@]+@/, '://***@')); // mask credentials
+  } catch {
+    // Driver errors and connection strings can include credentials.
+    console.error("MongoDB connection failed. Check MONGO_URI and network access.");
     process.exit(1);
   }
 }

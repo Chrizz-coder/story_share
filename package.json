@@ -9,7 +9,7 @@
     "type-check:web": "pnpm --filter web type-check"
   },
   "engines": {
-    "node": ">=22.18.0"
+    "node": "^22.18.0 || 24.x"
   },
   "packageManager": "pnpm@10.33.0",
   "devDependencies": {

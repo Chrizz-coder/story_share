@@ -22,45 +22,30 @@ async function main() {
   const app = express();
   const port = process.env.PORT || 4000;
 
-  // ── 3. CORS ────────────────────────────────────────────────────────────────
-  //
-  // Strategy:
-  //   • Requests with NO origin header (curl, Postman, server→server proxy)
-  //     are always allowed. The Next.js /api/graphql proxy hits us this way.
-  //   • Explicit browser origins are checked against an allowlist that also
-  //     accepts any *.vercel.app preview URL so PR previews work automatically.
-  //
-  const explicitAllowed = [
-    process.env.FRONTEND_URL, // e.g. https://your-app.vercel.app
-    "http://localhost:3000",
-    "http://localhost:3001",
-  ].filter(Boolean) as string[];
+  // Render terminates TLS and appends the connecting IP at the last proxy hop.
+  if (!isDev) app.set("trust proxy", 1);
 
-  app.use(
-    cors<cors.CorsRequest>({
-      origin: (origin, callback) => {
-        // No origin = server-to-server / curl / Postman — always allow
-        if (!origin) return callback(null, true);
-
-        // Exact match
-        if (explicitAllowed.includes(origin)) return callback(null, true);
-
-        // Any Vercel preview deployment (*.vercel.app)
-        if (origin.endsWith(".vercel.app")) return callback(null, true);
-
-        // Any Render preview deployment (*.onrender.com)
-        if (origin.endsWith(".onrender.com")) return callback(null, true);
-
-        if (isDev) {
-          // In dev, log the rejected origin to help debugging
-          console.warn(`[CORS] ⛔ Rejected origin: ${origin}`);
-          console.warn(`[CORS] Allowed list: ${explicitAllowed.join(", ")}`);
-        }
-        callback(new Error(`CORS: Origin ${origin} not allowed`));
-      },
-      credentials: true,
-    }),
+  // Vercel forwards GraphQL server-to-server without an Origin header.
+  const allowedOrigins = new Set(
+    isDev
+      ? [
+          "http://localhost:3000",
+          "http://localhost:3001",
+          "http://127.0.0.1:3000",
+        ]
+      : [],
   );
+  if (process.env.FRONTEND_URL)
+    allowedOrigins.add(new URL(process.env.FRONTEND_URL).origin);
+  app.use((req, res, next) => {
+    const origin = req.get("origin");
+    if (origin && !allowedOrigins.has(origin)) {
+      res.sendStatus(403);
+      return;
+    }
+    next();
+  });
+  app.use(cors({ origin: true, credentials: true }));
 
   app.use(
     "/graphql",

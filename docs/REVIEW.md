@@ -48,8 +48,8 @@ The browser rows are medians of three fresh Chromium contexts per production bui
 
 ## Before launch
 
-- Validate actual Google sign-in, hosted Razorpay test payments, callbacks, interruption recovery, refunds and provider reconciliation. Rehearse with an isolated deployment and owner-approved credentials. The local payment simulation cannot establish provider behavior. Test-only key restrictions are intentional.
-- Decide how to recover historical ownership. Legacy identifiers preserve the earlier visibility policy, including unpaid links. The old status route now leads to the private dashboard, which cannot assign anonymous legacy stories. Do not migrate entitlements without specific approval.
+- Validate actual Google sign-in, hosted Razorpay test payments, callbacks, interruption recovery, refunds and provider reconciliation. Rehearse with an isolated deployment and owner-approved credentials. The local payment simulation cannot establish provider behavior. The API accepts either key mode. Use test keys for verification. See [deployment](DEPLOYMENT.md).
+- Historical ownership recovery is outside the prototype scope. Legacy identifiers preserve the earlier visibility policy, including unpaid links. The old status route now leads to the private dashboard, which cannot assign anonymous legacy stories. Do not migrate entitlements without specific approval.
 - Confirm policy text, image and reply retention, support contact and whether email delivery is required. Existing policy files were left intact. There is no live email in this flow.
 - Review per-user quotas, aggregate GraphQL costs, private log handling, mobile Safari, assistive technology, real-device audio and network performance before release. The local Chromium checks do not replace these.
 - Use the [compatibility and rollback plan](ARCHITECTURE.md). Never roll an unrestricted legacy reader over v2 records.
