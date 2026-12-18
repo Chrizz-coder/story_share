@@ -1,5 +1,9 @@
 # Progress log
 
+## 2026-12-18 · Project guide
+
+Updated the README with the photo player, sharing and checkout paths. Checked the three existing screenshots, relative links and Markdown rendering against the repository. Documentation only. No runtime or hosted tests. Review the rendered README before merging.
+
 ## Initial state — 2026-12-14
 Status: planning. Evidence: user's Codex onboarding screenshot reports pnpm 10.33.0 installed, MongoDB/API/web started, both type checks passed, homepage and proposal creation/retrieval/cleanup verified, repo unchanged. Environment save/publish not verified. Live payments and email untested due to missing credentials. Earlier GitHub source audit identified issues listed in ARCHITECTURE.md. No v2 implementation, CI setup, tests, screenshots or commits completed by this kit.
 

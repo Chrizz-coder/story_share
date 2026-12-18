@@ -1,44 +1,34 @@
-# StoryShare · Moments in Motion
+# StoryShare
 
-Create an interactive gift from a message, music and photos. Recipients open a link without an account. This is a personal prototype. See [deployment and environment configuration](docs/DEPLOYMENT.md) for Vercel, Render and Razorpay. Use simulations or test credentials for development.
+StoryShare turns a message, photos and optional music into a greeting someone can open without an account. Choose a letter, birthday wish, photo album, invitation or thank-you note from the [gallery](docs/evidence/after/gallery-1440.jpg).
 
-| Experience | Interaction |
-| --- | --- |
-| The Sealed Letter | Break a wax seal, read a letter and optionally answer a question |
-| The Midnight Wish | Unwrap a gift and blow out a candle by tapping it |
-| Our Little Universe | Step through one to six captioned photos or start autoplay |
-| An Invitation | Open a ticket with venue-local time and reply yes or no |
-| A Quiet Thank You | Unfold a note of appreciation |
+![StoryShare photo album with a caption and playback controls](docs/evidence/after/film-1440.jpg)
 
-## Local review
+[Mobile birthday preview](docs/evidence/after/birthday-390.jpg) · [Architecture](docs/ARCHITECTURE.md) · [Test plan](docs/TEST_PLAN.md) · [Deployment](docs/DEPLOYMENT.md)
 
-Use Node 24, pnpm 10.33.0, OpenSSL and a **local disposable** MongoDB on 127.0.0.1 port 27017. Start with a clean test environment without provider credentials. From the repository root run
+## How it works
+
+- **Create.** The Next.js editor lets the sender preview a greeting before saving a draft. The [photo player](apps/web/components/Film.tsx) shows up to six captioned images. Changing photos manually pauses autoplay.
+- **Publish.** The Express and Apollo API sets the ₹29 price on the server. In the Razorpay flow, the [payment resolver](apps/api/src/schema/resolvers/payment.ts) checks the signature and verifies capture before unlocking the link. This project is a prototype.
+- **Share.** The [share controls](apps/web/components/Share.tsx) use the device’s share sheet or let the sender copy a link. The [recipient page](apps/web/app/p/%5Bid%5D/page.tsx) offers a retry if loading fails and ignores responses from a previous link.
+
+Anyone with a published link can view the greeting and submit the first reply where replies are enabled. Share it only with the intended recipient.
+
+## Try it locally
+
+Use Node.js 24, pnpm 10.33.0, OpenSSL and a disposable MongoDB instance on `127.0.0.1:27017`. Start in a clean environment without provider credentials. From the repository root run
 
 ```sh
 pnpm install --frozen-lockfile
 bash tests/local.sh
 ```
 
-The helper starts the original dev scripts, generates ephemeral server secrets and connects only to storyshare_v2_test. Visit http://127.0.0.1:3000 and choose **Create a story**. At review, choose **Start local test session**, save, start checkout and simulate the outcome. A new test identity is created each time you sign in. Signing out or restarting the helper ends access to that temporary account. Local test publications persist in the test database. Only use synthetic names and photos.
+The [local helper](tests/local.sh) starts the web app on port 3000 and the API on port 4000. It generates temporary secrets and uses the `storyshare_v2_test` database. Use synthetic names and photos. Keep `STORY_SANDBOX` confined to this local setup.
 
-- Explore `/experiences` and `/demo/romantic`, `/demo/birthday`, `/demo/memory`, `/demo/invitation` or `/demo/thanks`.
-- The editor is at `/proposal/create`. `/create` redirects there. Save a complete draft at review. Starting checkout freezes it. Check payment again through `/stories` after an interruption.
-- `/p/[id]` and the old `/proposal/[id]` redirect support existing recipient links. Share only with intended recipients. Whoever holds a new link can open it and submit the first answer where enabled.
+1. Open the [gallery](http://127.0.0.1:3000/experiences) or try the [photo album](http://127.0.0.1:3000/demo/memory).
+2. Choose **Create a story**. At review, choose **Start local test session**, save the draft and simulate checkout. Starting checkout locks the draft.
+3. Open the resulting link in another browser. Use [My stories](http://127.0.0.1:3000/stories) to revisit an interrupted checkout before signing out.
 
-## Separate development services
+Each test sign-in creates a new identity. Signing out or restarting the helper ends access to that identity. Published test stories remain in the local database.
 
-The original commands are `pnpm run dev:api` (Express, Apollo and MongoDB on port 4000) and `pnpm run dev:web` (Next.js on 3000). Configure only isolated test services. Do not set STORY_SANDBOX outside the disposable local helper.
-
-| Scope | Variables |
-| --- | --- |
-| Both servers | Same private STORY_PROXY_SECRET, at least 32 random bytes. Keep it separate from the NextAuth secret. |
-| Web server | NEXTAUTH_URL, NEXTAUTH_SECRET, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, API_URL pointing to the API's /graphql endpoint |
-| API server | MONGO_URI for an isolated MongoDB database, FRONTEND_URL, optional PORT and test-only RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET |
-
-Never expose secrets as NEXT_PUBLIC variables. Use HTTPS beyond loopback. The server derives the ₹29 INR price. There is no email delivery from this checkout. The local helper needs no external account.
-
-## Verification and handoff
-
-[Testing commands](docs/TEST_PLAN.md) · [Progress](docs/PROGRESS_LOG.md) · [Architecture and rollback](docs/ARCHITECTURE.md) · [Screenshots](docs/evidence) · [Release review](docs/REVIEW.md)
-
-Work on `redesign/storyshare-v2`. Merge and production deployment require separate owner approval.
+For separate services, configure the [environment variables](docs/DEPLOYMENT.md) before running `pnpm run dev:api` and `pnpm run dev:web`. Keep `STORY_PROXY_SECRET` private, identical on both servers and distinct from `NEXTAUTH_SECRET`. Use only test credentials during development.
