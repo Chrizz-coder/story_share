@@ -1,5 +1,7 @@
 # StoryShare · Moments in Motion
 
+[Live site](https://story-share.app/) · [Try the photo album](https://story-share.app/demo/memory)
+
 Create an interactive gift from a message, music and photos. Recipients open a link without an account. This is a personal prototype. See [deployment and environment configuration](docs/DEPLOYMENT.md) for Vercel, Render and Razorpay. Use simulations or test credentials for development.
 
 | Experience | Interaction |
@@ -37,8 +39,8 @@ The original commands are `pnpm run dev:api` (Express, Apollo and MongoDB on por
 
 Never expose secrets as NEXT_PUBLIC variables. Use HTTPS beyond loopback. The server derives the ₹29 INR price. There is no email delivery from this checkout. The local helper needs no external account.
 
-## Verification and handoff
+## Project notes
 
 [Testing commands](docs/TEST_PLAN.md) · [Progress](docs/PROGRESS_LOG.md) · [Architecture and rollback](docs/ARCHITECTURE.md) · [Screenshots](docs/evidence) · [Release review](docs/REVIEW.md)
 
-Work on `redesign/storyshare-v2`. Merge and production deployment require separate owner approval.
+Merge and production deployment require separate owner approval.
